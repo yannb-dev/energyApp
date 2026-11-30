@@ -109,6 +109,20 @@ describe("drinkSchema", () => {
     });
   });
 
+  it("accepte les quatre niveaux de dilution", () => {
+    for (const drinkDilution of ["0.25", "0.5", "0.75", "1"] as const) {
+      expect(
+        drinkSchema.safeParse({ ...BOISSON, drinkDilution }).success,
+      ).toBe(true);
+    }
+  });
+
+  it("refuse une dilution inconnue", () => {
+    expect(
+      drinkSchema.safeParse({ ...BOISSON, drinkDilution: "0.6" }).success,
+    ).toBe(false);
+  });
+
   it("exige les champs numériques quand la boisson est activée", () => {
     expect(
       toFieldErrors(drinkSchema, {

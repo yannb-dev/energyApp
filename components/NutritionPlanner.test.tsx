@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRouter } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -115,6 +115,7 @@ const SETTINGS: NutritionSettings = {
   drinkKcalPer100: "",
   drinkCarbsPer100: "",
   drinkSaltPer100: "",
+  drinkDilution: "1",
 };
 
 /** Rend le formulaire avec la durée du bloc Activité, ou sans durée du tout. */
@@ -170,7 +171,7 @@ async function fillDrink(u: User) {
     screen.getByLabelText("Nom de la boisson"),
     "Boisson énergétique",
   );
-  await u.type(screen.getByLabelText("Concentration (g/L)"), "40");
+  await u.type(screen.getByLabelText("Concentration préconisée (g/L)"), "40");
   await u.type(screen.getByLabelText("Énergie pour 100 g (kcal)"), "380");
   await u.type(screen.getByLabelText("Glucides pour 100 g (g)"), "75");
   await u.type(screen.getByLabelText("Sel pour 100 g (g)"), "3");
@@ -484,14 +485,14 @@ describe("NutritionPlanner", () => {
     const u = userEvent.setup();
 
     expect(
-      screen.queryByLabelText("Concentration (g/L)"),
+      screen.queryByLabelText("Concentration préconisée (g/L)"),
     ).not.toBeInTheDocument();
 
     await fillDrink(u);
     await u.click(screen.getByRole("button", { name: "Valider la boisson" }));
 
     expect(
-      screen.queryByLabelText("Concentration (g/L)"),
+      screen.queryByLabelText("Concentration préconisée (g/L)"),
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("drink-summary-name")).toHaveTextContent(
       "Boisson énergétique",
@@ -499,7 +500,78 @@ describe("NutritionPlanner", () => {
 
     await u.click(screen.getByRole("button", { name: "Modifier la boisson" }));
 
-    expect(screen.getByLabelText("Concentration (g/L)")).toHaveValue(40);
+    expect(screen.getByLabelText("Concentration préconisée (g/L)")).toHaveValue(40);
+  });
+
+  it("place le curseur de dilution après le sel et applique le coefficient (exemples 4 et 5)", async () => {
+    renderPlanner(EFFORT_120);
+    const u = userEvent.setup();
+
+    await fillDrink(u);
+
+    const salt = screen.getByLabelText("Sel pour 100 g (g)");
+    const dilution = screen.getByLabelText("Concentration de la boisson");
+    const validate = screen.getByRole("button", { name: "Valider la boisson" });
+
+    expect(
+      salt.compareDocumentPosition(dilution) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      dilution.compareDocumentPosition(validate) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(dilution).toHaveValue("3");
+    expect(dilution).toHaveAttribute("aria-valuetext", "Concentration préconisée");
+
+    fireEvent.change(dilution, { target: { value: "1" } });
+
+    expect(dilution).toHaveValue("1");
+    expect(screen.getByTestId("drink-dilution-result")).toHaveTextContent(
+      "Concentration appliquée : 20 g/L",
+    );
+    const stored = JSON.parse(
+      window.localStorage.getItem(NUTRITION_STORAGE_KEY) ?? "{}",
+    ) as { drinkDilution?: string };
+    expect(stored.drinkDilution).toBe("0.5");
+  });
+
+  it("affiche un tiret quand la concentration préconisée est vide (exemple 6)", async () => {
+    renderPlanner(EFFORT_120);
+    const u = userEvent.setup();
+
+    await u.click(screen.getByLabelText("Ajouter une boisson énergétique"));
+
+    expect(screen.getByTestId("drink-dilution-result")).toHaveTextContent(
+      "Concentration appliquée : —",
+    );
+  });
+
+  it("résume la dilution appliquée dans la boisson repliée (exemple 7)", async () => {
+    renderPlanner(EFFORT_120);
+    const u = userEvent.setup();
+
+    await fillDrink(u);
+    fireEvent.change(
+      screen.getByLabelText("Concentration de la boisson"),
+      { target: { value: "1" } },
+    );
+    await u.click(screen.getByRole("button", { name: "Valider la boisson" }));
+
+    expect(screen.getByTestId("drink-summary-details")).toHaveTextContent(
+      "40 g/L × 1/2 = 20 g/L",
+    );
+  });
+
+  it("garde le résumé actuel avec la dilution pleine (exemple 7)", async () => {
+    renderPlanner(EFFORT_120);
+    const u = userEvent.setup();
+
+    await fillDrink(u);
+    await u.click(screen.getByRole("button", { name: "Valider la boisson" }));
+
+    const details = screen.getByTestId("drink-summary-details");
+    expect(details).toHaveTextContent("40 g/L");
+    expect(details).not.toHaveTextContent("×");
   });
 
   it("hydrate la liste depuis le stockage v2", () => {

@@ -7,6 +7,7 @@ import {
   DRINK_CARBS_MAX,
   DRINK_CONCENTRATION_MAX,
   DRINK_CONCENTRATION_MIN,
+  DRINK_DILUTION_VALUES,
   DRINK_KCAL_MAX,
   DRINK_KCAL_MIN,
   DRINK_SALT_MAX,
@@ -120,6 +121,7 @@ export const drinkSchema = z
     drinkKcalPer100: z.string(),
     drinkCarbsPer100: z.string(),
     drinkSaltPer100: z.string(),
+    drinkDilution: z.enum(DRINK_DILUTION_VALUES).optional(),
   })
   .superRefine((values, ctx) => {
     if (!values.drinkEnabled) {

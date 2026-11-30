@@ -3,7 +3,7 @@
 1. Ajouter des icônes "?" pour déclencher une info bulle pour informer l'utilisateur du type de calcul ou d'une donnée affiché
 2. Définir la durée d'effort en fonction d'une distance et d'une allure ou vitesse (km/h ou min/km)
 3. Possibilité d'ajouter d'autre type de barre et de cumuler barre + gel + compote
-4. Stocker les données utilisateurs en BDD NEON, enregistrer les produits solides, liquides et boissons.
+4. ~~Stocker les données utilisateurs en BDD NEON, enregistrer les produits solides, liquides et boissons.~~ **Abandonné** : stockage local uniquement (décision marketing).
 5. Définir une activité en fonction d'une trace GPX, d'une VMA ou d'une PMA
 6. Appliquer le plan nutrition de l'activité sur un profil altimétrique et exporter cette vue pour 3 formats différents, "dossard", "top tube vélo", "A4".
 7. Appliquer des correction UI/UX pour une meilleur exprérience uitilisateur.
@@ -71,7 +71,9 @@ const PRODUIT_SOLIDE_3 = [
 > - Le formulaire actuel (`NutritionFormValues`, `lib/nutrition.ts`) gère un seul produit et une boisson optionnelle. Il faut passer à une liste de produits : refactor du modèle et de `lib/nutritionStorage.ts`, avec migration des données déjà stockées.
 >   Le calcul sera à isoler dans `lib/` avec des tests.
 
-### 4. Stocker les données utilisateurs en BDD NEON, enregistrer les produits solides, liquides et boissons.
+### 4. ~~Stocker les données utilisateurs en BDD NEON, enregistrer les produits solides, liquides et boissons.~~
+
+> ⛔ **Abandonné** : stockage local uniquement, sur le web comme sur le mobile (voir « Marketing - Plan de développement »). Le contenu ci-dessous est conservé pour mémoire.
 
 Pour un confort utilisateur, enregistrer les données récurentes en base de donnée. Attention au RGPD pour les données de l'utilisateur (age/poids/taille). Limite à prendre en compte en fonction, l'application ne doit pas rentrer dans une case "santé".
 
@@ -134,6 +136,11 @@ L'export doit permettre à l'utilisateur d'enregistrer une image format .jpeg ou
 **Page 1** Paramétrage du sportif" fenêtre replié si données présente en local-storage puis deux blocs : "Activité" (si trace GPX retirer le profil altimétrique + tour 1km) et "Alimentation" _Aucun bloc "Résultats" dans ce bloc_ Intégration du bloc "Plafonds à respecter" à déplacer à la fin du bloc "Activité".
 **Page 2** Utilisation d'un infotool pour le "Rappel" de l'activité et des produit utilisés pour l'activité. Puis un bloc "Résultats avec 3 sous-blocs "DEJ + Dépense activité" + "Récap produits"+ "Profil altimétrique" + "Timeline"
 
+**Amélioration**
+
+> - Sur la page 1 lors de la saisie de la boisson le champs "Concentration (g/l)" est la valeur préconisé du produit. En fin de formulaire,avant la validation ,ajouter un curseur "concentration de la boisson" avec les repères 1/4 1/2 3/4 full. Objectif laisser le choix à l'utilisateur de la concentration de sa boisson. Intégré un calcul *1 / *0.75 / *0.5 / *0.25 pour prendre en compte la dilution du produit dans le calcul global.
+> - Information complémentaire dans l'infotools "Plafond à respecter" Moins de 45 min Rien n'est nécessaire Les réserves suffisent. 45 min à 1 h 15 Jusqu'à 30 g/h Une source simple suffit. 1 h 15 à 2 h 30 30 à 45 g/h Glucose seul ou mix. Au-delà de 2 h 30 45 à 90 g/h Mix glucose + fructose obligatoire
+
 ### 8. Intégration GPX pour activité Ski de randonnée.
 
 > - L'activité ski de randonnée ne prend actuellement pas de trace GPX.
@@ -166,3 +173,51 @@ Question fixe : [
 ### 10. Ajouter une page "After-Activity" qui apport un plan pour la reconstruction des réserves glucidiques, hydriques et des apports en protéines.
 
 ### 11. Effectuer un nettoyage pour supprimer le code mort.
+
+### 12. Incrémentation via un lien d'un formulaire sur l'expérience utilisateur
+
+### 13. Incrémentation de la timeline sur le profil altimétrique, modification direct sur profil des temps de prises par l'utilisateur.
+
+# Marketing - Plan de développement
+
+Application utilisée comme outil pour les sportifs d'endurance.
+Objectif = Développer un produit jusqu'à sa commercialisation (_toujours dans un but pédagogique, monter en compétence_), pas d'objectif de résultat, uniquement rembourser les frais de développement : compte Google Play (~25 $, paiement unique) + nom de domaine. Pas de licence Apple au départ (Android seul), pas de VPS (hébergement Vercel).
+
+**Aujourd'hui**
+
+> - Déploiement sur Vercel (plan Hobby, usage **non commercial**) pour une version "test" qui permettra d'avoir des retours utilisateur.
+> - Point 12 : lien vers un formulaire de retour sur l'expérience utilisateur, disponible dès la version test.
+
+**A court terme (1 mois)**
+
+> - Diffusion sur des réseaux de connaissance proche pour un premier retour utilisateur. (_point important les méthodes de calcul via trace GPX pour s'approcher le plus possible de la réalité_).
+> - Protocole de validation des calculs GPX, en deux volets :
+>   - Données objectives : les testeurs fournissent une trace GPX réalisée (avec horodatage). Comparaison durée prévue vs durée réelle, puis ajustement des coefficients (pente type Minetti, facteur terrain, CdA).
+>   - Ressenti : questionnaire du point 12.
+> - Critères de réussite à définir : nombre de testeurs, écart de durée acceptable (ex. ±10 %).
+> - Correction des points bloquants sans modifications importantes de la code-base.
+
+**Côté web (gratuit)**
+
+> - Export d'une trace GPX enrichie de points de passage "Gel" / "Barre" / "Boire" issus du plan de nutrition : le compteur GPS ou la montre alerte nativement, sans téléphone.
+
+**Option de développement (mobile, payant)**
+
+> - Application native Android (Expo / React Native). Sans base de données, enregistrement des valeurs utilisateurs uniquement en local.
+> - Points 9, 10 et 13 réservés à l'application mobile. La logique de calcul reste dans `lib/` (TypeScript pur) pour être partagée entre web et mobile.
+> - Alertes pendant l'effort : déclenchées par l'utilisateur au départ, toutes les notifications locales sont programmées d'avance (`expo-notifications`), avec un canal et un son distincts par type de prise (liquide / solide). Les notifications sont relayées par une montre connectée appairée. (_Pas de timer JS en arrière-plan : Android le tue._)
+> - Scanner de produits par code-barres via l'API ouverte Open Food Facts (gratuite, sans backend). Saisie manuelle si le produit est absent. Pas d'IA cloud (coût par scan incompatible avec un paiement unique).
+> - _Idée lointaine, à étudier après commercialisation_ : création d'une trace GPX directement depuis l'application mobile (cartes, itinéraires, coût des fonds de carte).
+
+**Stratégie de commercialisation**
+
+> - Application web fonctionnelle et gratuite, **sans pub ni affiliation** (compatible Vercel Hobby), pour attirer l'utilisateur et lui permettre de tester facilement le produit (_communication à définir_).
+> - Fonctionnalités avancées disponibles uniquement via l'application mobile. Pricing = un paiement unique pour accéder à vie au produit (_petit prix à définir_).
+> - Partenariats avec des vendeurs uniquement dans l'application mobile : liste préchargée des produits avec lien vers le site d'achat. Le catalogue partenaire est **séparé de la recommandation** (l'algorithme ne favorise jamais un produit partenaire) et l'affiliation est signalée à l'utilisateur.
+> - Étape légale avant la mise en vente : statut micro-entreprise, CGV, mentions légales.
+
+> 💬 **Commentaire Claude**
+>
+> - Points ouverts : prix de l'app, canal de communication, liste des testeurs.
+> - Concurrence : des marques de nutrition proposent déjà des calculateurs gratuits. Différenciation à mettre en avant : profil altimétrique, export dossard / top tube, alertes au bon moment de l'effort.
+> - Le point 11 (nettoyage du code mort) n'est pas une fonctionnalité mobile : à faire sur la code-base actuelle, avant le portage.

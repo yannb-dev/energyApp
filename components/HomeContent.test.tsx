@@ -230,6 +230,26 @@ describe("HomeContent", () => {
     expect(within(activity).getByText("Plafond à respecter")).toBeInTheDocument();
   });
 
+  it("affiche les repères de glucides selon la durée dans l'aide du plafond (exemple 10)", async () => {
+    renderWithProviders(<HomeContent />);
+    const u = userEvent.setup();
+
+    await u.click(
+      screen.getByRole("button", { name: "Aide : plafond à respecter" }),
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Plafond à respecter" });
+    expect(dialog).toHaveTextContent(/Le plafond est le maximum/);
+
+    const table = within(dialog).getByRole("table", {
+      name: "Repères de glucides selon la durée",
+    });
+    const rows = within(table).getAllByRole("row");
+    expect(rows).toHaveLength(5);
+    expect(rows[1]).toHaveTextContent("Moins de 45 min");
+    expect(rows[4]).toHaveTextContent("Au-delà de 2 h 30");
+  });
+
   it("mode GPX : résumé seul, sans profil ni tableau (exemple 9)", async () => {
     renderWithProviders(<HomeContent />);
     const u = userEvent.setup();

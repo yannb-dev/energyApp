@@ -45,6 +45,7 @@ const settings: NutritionSettings = {
   drinkKcalPer100: "380",
   drinkCarbsPer100: "75",
   drinkSaltPer100: "3",
+  drinkDilution: "1",
 };
 
 /** Ancien format v1 : un seul produit, en texte. */
@@ -141,6 +142,26 @@ describe("nutritionStorage", () => {
     expect(loadNutrition()?.strategyKey).toBeNull();
   });
 
+  it("charge un état v2 sans drinkDilution avec « 1 »", () => {
+    const { drinkDilution, ...sansDilution } = settings;
+    expect(drinkDilution).toBe("1");
+    storeV2(sansDilution);
+
+    expect(loadNutrition()?.drinkDilution).toBe("1");
+  });
+
+  it("remplace une dilution inconnue par « 1 »", () => {
+    storeV2({ ...settings, drinkDilution: "0.6" });
+
+    expect(loadNutrition()?.drinkDilution).toBe("1");
+  });
+
+  it("conserve une dilution connue", () => {
+    storeV2({ ...settings, drinkDilution: "0.5" });
+
+    expect(loadNutrition()?.drinkDilution).toBe("0.5");
+  });
+
   it("survit à un localStorage qui lève à la lecture", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("stockage indisponible");
@@ -206,6 +227,7 @@ describe("nutritionStorage", () => {
       expect(migrated?.drinkEnabled).toBe(true);
       expect(migrated?.drinkName).toBe("Boisson énergétique");
       expect(migrated?.strategyKey).toBeNull();
+      expect(migrated?.drinkDilution).toBe("1");
     });
 
     it("supprime la clé v1 et écrit la v2", () => {
