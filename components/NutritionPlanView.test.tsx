@@ -104,6 +104,7 @@ const SETTINGS: NutritionSettings = {
   drinkKcalPer100: "380",
   drinkCarbsPer100: "75",
   drinkSaltPer100: "3",
+  drinkDilution: "1",
 };
 
 function store(overrides: Partial<NutritionSettings> = {}) {
@@ -216,6 +217,59 @@ describe("NutritionPlanView", () => {
     expect(screen.getByTestId("nutrition-total-carbs")).toHaveTextContent("36,0");
     expect(screen.getByTestId("nutrition-total-sodium")).toHaveTextContent("576");
     expect(screen.queryByTestId("nutrition-warning")).not.toBeInTheDocument();
+  });
+
+  it("applique la dilution à la boisson et au budget solide (exemple 8)", async () => {
+    store({
+      products: [BARRE],
+      selectedIds: ["barre"],
+      strategyKey: null,
+      drinkEnabled: true,
+      drinkConcentration: "40",
+      drinkCarbsPer100: "60",
+      drinkSaltPer100: "0",
+      drinkDilution: "0.5",
+    });
+
+    renderPlan(EFFORT_60);
+
+    const liquid = await screen.findByTestId("nutrition-result-liquid");
+    expect(liquid).toHaveTextContent(/12,0 g de poudre/);
+
+    const tile = screen.getByTestId("nutrition-product-result");
+    expect(within(tile).getByTestId("nutrition-units")).toHaveTextContent("2");
+    expect(screen.getByTestId("nutrition-total-carbs")).toHaveTextContent(
+      "57,2",
+    );
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Rappel de l'activité" }));
+    const rappel = within(screen.getByRole("dialog", { name: "Rappel" }));
+    expect(
+      rappel.getByText(/Dosage 20 g\/L \(1\/2 de 40 g\/L\)/),
+    ).toBeInTheDocument();
+  });
+
+  it("retire l'avertissement de concentration quand la dilution repasse sous les plafonds (exemple 9)", async () => {
+    store({
+      products: [BARRE],
+      selectedIds: ["barre"],
+      strategyKey: null,
+      drinkEnabled: true,
+      drinkConcentration: "150",
+      drinkCarbsPer100: "90",
+      drinkSaltPer100: "0",
+      drinkDilution: "0.25",
+    });
+
+    renderPlan(EFFORT_60);
+
+    await screen.findByTestId("nutrition-result-liquid");
+    expect(screen.queryByTestId("nutrition-warning")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Réduis la concentration de la boisson."),
+    ).not.toBeInTheDocument();
   });
 
   it("affiche « Aucune boisson » et une jauge d'eau vide sans boisson", async () => {

@@ -14,6 +14,9 @@ import { parseDecimal } from "@/lib/energy";
 import {
   buildMultiProductTimeline,
   computeMultiProductPlan,
+  DRINK_DILUTION_DEFAULT,
+  drinkDilutionLabel,
+  effectiveConcentration,
   type DrinkInput,
   type MultiProductPlan,
   type NutritionTimeline as TimelineData,
@@ -36,6 +39,11 @@ const CARD_TITLE =
 const SUB_TITLE = "mb-2 text-base font-semibold text-ink";
 const LINK =
   "flex h-11 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold text-ink transition duration-200 hover:border-accent hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent-strong";
+
+/** Affichage : nombre à la française, sans zéros inutiles (« 20 », « 18,75 »). */
+function frenchNumber(value: number): string {
+  return String(value).replace(".", ",");
+}
 
 type PlanState =
   | { status: "missing" }
@@ -81,6 +89,7 @@ function buildPlanState(
     drinkKcalPer100: settings.drinkKcalPer100,
     drinkCarbsPer100: settings.drinkCarbsPer100,
     drinkSaltPer100: settings.drinkSaltPer100,
+    drinkDilution: settings.drinkDilution,
   });
   if (!drinkCheck.success) {
     return { status: "missing" };
@@ -100,7 +109,15 @@ function buildPlanState(
     ) {
       return { status: "missing" };
     }
-    drink = { concentration, kcalPer100, carbsPer100, saltPer100 };
+    drink = {
+      concentration: effectiveConcentration(
+        concentration,
+        settings.drinkDilution,
+      ),
+      kcalPer100,
+      carbsPer100,
+      saltPer100,
+    };
   }
 
   const products = orderedSelected(settings.products, settings.selectedIds);
@@ -177,6 +194,20 @@ export default function NutritionPlanView() {
   const { settings, minutes, products, strategy, plan, timeline } = state;
   const sport = findSport(activity.sportId);
 
+  const preconizedConcentration = parseDecimal(settings.drinkConcentration);
+  const appliedConcentration =
+    preconizedConcentration === null
+      ? null
+      : effectiveConcentration(
+          preconizedConcentration,
+          settings.drinkDilution,
+        );
+  const drinkDosage =
+    settings.drinkDilution === DRINK_DILUTION_DEFAULT ||
+    appliedConcentration === null
+      ? `${settings.drinkConcentration.replace(".", ",")} g/L`
+      : `${frenchNumber(appliedConcentration)} g/L (${drinkDilutionLabel(settings.drinkDilution)} de ${settings.drinkConcentration.replace(".", ",")} g/L)`;
+
   return (
     <div className="flex flex-col gap-4">
       <Link href="/" className={`motion-safe:animate-rise ${LINK}`}>
@@ -212,8 +243,7 @@ export default function NutritionPlanView() {
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Boisson</dt>
                 <dd className="text-right text-ink">
-                  {settings.drinkName} · Dosage{" "}
-                  {settings.drinkConcentration.replace(".", ",")} g/L
+                  {settings.drinkName} · Dosage {drinkDosage}
                 </dd>
               </div>
             ) : null}

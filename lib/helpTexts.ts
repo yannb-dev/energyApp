@@ -26,6 +26,30 @@ export const CAPS_HELP =
   `(plafond de boisson fixé à ${HYDRATION_CAP_ML_PER_HOUR} ml/h, attention à ne pas ` +
   `dépasser 1 L/h sous risque d'hyponatrémie). ${DISCLAIMER}`;
 
+/** Repères de glucides selon la durée de l'effort, sous `CAPS_HELP`. */
+export const CARB_DURATION_GUIDE = [
+  {
+    duration: "Moins de 45 min",
+    carbs: "Rien n'est nécessaire",
+    source: "Les réserves suffisent",
+  },
+  {
+    duration: "45 min à 1 h 15",
+    carbs: "Jusqu'à 30 g/h",
+    source: "Une source simple suffit",
+  },
+  {
+    duration: "1 h 15 à 2 h 30",
+    carbs: "30 à 45 g/h",
+    source: "Glucose seul ou mix",
+  },
+  {
+    duration: "Au-delà de 2 h 30",
+    carbs: "45 à 90 g/h",
+    source: "Mix glucose + fructose recommandé",
+  },
+] as const;
+
 /** Aide de la tuile « Métabolisme de base » : décrit `computeBmr`. */
 export const BMR_HELP =
   "Calculé avec la formule de Mifflin-St Jeor : " +

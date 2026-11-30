@@ -12,6 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import {
   CARB_CAP_DEFAULT_G_PER_HOUR,
+  DRINK_DILUTION_DEFAULT,
   SODIUM_CAP_DEFAULT_MG_PER_HOUR,
 } from "@/lib/nutrition";
 import {
@@ -177,6 +178,7 @@ export default function useNutritionForms(): NutritionForms {
       drinkKcalPer100: settings.drinkKcalPer100,
       drinkCarbsPer100: settings.drinkCarbsPer100,
       drinkSaltPer100: settings.drinkSaltPer100,
+      drinkDilution: settings.drinkDilution,
     },
     resolver: zodResolver(drinkSchema),
     mode: "onSubmit",
@@ -350,6 +352,7 @@ export default function useNutritionForms(): NutritionForms {
       drinkKcalPer100: "",
       drinkCarbsPer100: "",
       drinkSaltPer100: "",
+      drinkDilution: DRINK_DILUTION_DEFAULT,
     });
     resetNutrition();
   }

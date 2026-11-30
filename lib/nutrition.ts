@@ -42,6 +42,60 @@ export const DRINK_CARBS_MAX = 100;
 export const DRINK_SALT_MIN = 0;
 export const DRINK_SALT_MAX = 100;
 
+/** Niveaux de dilution de la boisson, de la plus diluée à la plus concentrée. */
+export const DRINK_DILUTION_VALUES = ["0.25", "0.5", "0.75", "1"] as const;
+export type DrinkDilution = (typeof DRINK_DILUTION_VALUES)[number];
+
+export const DRINK_DILUTION_LEVELS: readonly {
+  value: DrinkDilution;
+  label: string;
+  coefficient: number;
+}[] = [
+  { value: "0.25", label: "1/4", coefficient: 0.25 },
+  { value: "0.5", label: "1/2", coefficient: 0.5 },
+  { value: "0.75", label: "3/4", coefficient: 0.75 },
+  { value: "1", label: "Pleine", coefficient: 1 },
+];
+
+/** Dosage préconisé par le fabricant : comportement actuel inchangé. */
+export const DRINK_DILUTION_DEFAULT: DrinkDilution = "1";
+
+/** Reconnaît une valeur de dilution enregistrée. */
+export function isDrinkDilution(value: unknown): value is DrinkDilution {
+  return (DRINK_DILUTION_VALUES as readonly unknown[]).includes(value);
+}
+
+/** Position du niveau de dilution dans le curseur ; défaut au dosage plein. */
+export function drinkDilutionIndex(dilution: DrinkDilution): number {
+  const index = DRINK_DILUTION_LEVELS.findIndex(
+    (level) => level.value === dilution,
+  );
+  return index === -1 ? DRINK_DILUTION_LEVELS.length - 1 : index;
+}
+
+/** Niveau de dilution correspondant à la position d'un curseur. */
+export function drinkDilutionFromIndex(index: number): DrinkDilution {
+  const level =
+    DRINK_DILUTION_LEVELS[index] ??
+    DRINK_DILUTION_LEVELS[DRINK_DILUTION_LEVELS.length - 1];
+  return level.value;
+}
+
+/** Libellé du niveau de dilution : « 1/4 », « 1/2 », « 3/4 » ou « Pleine ». */
+export function drinkDilutionLabel(dilution: DrinkDilution): string {
+  return DRINK_DILUTION_LEVELS[drinkDilutionIndex(dilution)].label;
+}
+
+/** Concentration réellement appliquée : préconisée × coefficient, sans arrondi. */
+export function effectiveConcentration(
+  concentration: number,
+  dilution: DrinkDilution,
+): number {
+  const level =
+    DRINK_DILUTION_LEVELS[drinkDilutionIndex(dilution)];
+  return concentration * level.coefficient;
+}
+
 /** 1 g de sel apporte 400 mg de sodium. */
 export const SODIUM_MG_PER_GRAM_SALT = 400;
 

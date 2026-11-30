@@ -20,7 +20,7 @@ import { useActivity } from "@/components/providers/ActivityProvider";
 import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import { validateInputs } from "@/lib/energy";
 import { validateEffort } from "@/lib/effort";
-import { CAPS_HELP } from "@/lib/helpTexts";
+import { CAPS_HELP, CARB_DURATION_GUIDE } from "@/lib/helpTexts";
 import { findSport, supportsGpx } from "@/lib/sports";
 
 export default function HomeContent() {
@@ -94,6 +94,37 @@ function HomeForm() {
           title="Plafond à respecter"
         >
           {CAPS_HELP}
+          <table className="mt-3 w-full table-fixed border-collapse text-left text-xs">
+            <caption className="mb-1 text-left text-sm font-semibold text-ink">
+              Repères de glucides selon la durée
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" className="pb-1 pr-2 font-semibold text-ink">
+                  Durée
+                </th>
+                <th scope="col" className="pb-1 pr-2 font-semibold text-ink">
+                  Glucides
+                </th>
+                <th scope="col" className="pb-1 font-semibold text-ink">
+                  Source
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {CARB_DURATION_GUIDE.map((entry) => (
+                <tr key={entry.duration}>
+                  <td className="break-words py-1 pr-2 align-top">
+                    {entry.duration}
+                  </td>
+                  <td className="break-words py-1 pr-2 align-top">
+                    {entry.carbs}
+                  </td>
+                  <td className="break-words py-1 align-top">{entry.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </InfoTooltip>
       </div>
       <FormProvider {...forms.capsForm}>

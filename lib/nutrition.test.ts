@@ -13,8 +13,11 @@ import {
   computeMultiProductPlan,
   computeNutritionPlan,
   DEFAULT_NUTRITION_VALUES,
+  DRINK_DILUTION_DEFAULT,
+  DRINK_DILUTION_LEVELS,
   DRINK_INTERVAL_MINUTES,
   DRINK_SERVING_ML,
+  effectiveConcentration,
   HYDRATION_CAP_ML_PER_HOUR,
   HYDRATION_CAP_RECOMMENDED,
   PRODUCT_TYPES,
@@ -84,6 +87,35 @@ describe("constantes de nutrition", () => {
     expect(DRINK_SERVING_ML).toBe(150);
     expect(DRINK_INTERVAL_MINUTES).toBe(15);
     expect(TEXT_MAX_LENGTH).toBe(50);
+  });
+});
+
+describe("dilution de la boisson — exemples 1 et 2", () => {
+  it("applique le coefficient de dilution sans arrondi", () => {
+    expect(effectiveConcentration(40, "1")).toBe(40);
+    expect(effectiveConcentration(40, "0.75")).toBe(30);
+    expect(effectiveConcentration(40, "0.5")).toBe(20);
+    expect(effectiveConcentration(40, "0.25")).toBe(10);
+  });
+
+  it("liste les quatre niveaux de la plus diluée à la plus concentrée", () => {
+    expect(DRINK_DILUTION_LEVELS).toHaveLength(4);
+    expect(DRINK_DILUTION_LEVELS.map((level) => level.value)).toEqual([
+      "0.25",
+      "0.5",
+      "0.75",
+      "1",
+    ]);
+    expect(DRINK_DILUTION_LEVELS.map((level) => level.label)).toEqual([
+      "1/4",
+      "1/2",
+      "3/4",
+      "Pleine",
+    ]);
+    expect(DRINK_DILUTION_LEVELS.map((level) => level.coefficient)).toEqual([
+      0.25, 0.5, 0.75, 1,
+    ]);
+    expect(DRINK_DILUTION_DEFAULT).toBe("1");
   });
 });
 
