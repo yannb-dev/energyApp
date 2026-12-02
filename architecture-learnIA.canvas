@@ -103,10 +103,11 @@
 		{"id":"1118fde997a2b252","type":"text","text":"# pacingRun.ts","x":-2965,"y":3230,"width":280,"height":60,"color":"3"},
 		{"id":"fa808f366fe8dff3","type":"text","text":"# sport.ts","x":-2965,"y":3316,"width":280,"height":60,"color":"3"},
 		{"id":"fd22d9c82131cd14","type":"text","text":"# page.tsx\n\n## /nutrition\n\n```tsx\n<>\n<Suspense>\n\n<NutritionPlanView />\n\n</Suspense>\n```","x":-1500,"y":1924,"width":320,"height":337},
-		{"id":"fd3137894edfeb3f","x":-2020,"y":60,"width":360,"height":200,"type":"text","text":"# Provider\n```jsx\n<AppProvider> </AppProvider>\n```\n"},
+		{"id":"fd3137894edfeb3f","type":"text","text":"# Provider\n```jsx\n<AppProvider> </AppProvider>\n```\n","x":-2020,"y":60,"width":360,"height":200},
 		{"id":"e10901a3f7550325","type":"text","text":"# layout.tsx","x":-2000,"y":175,"width":320,"height":50,"color":"#f1eaea"},
-		{"id":"dba56c0e9c6a4b50","x":-1580,"y":60,"width":340,"height":200,"type":"text","text":"# AppProvider\n```jsx\n<UserSettingsProvider>\n<ActivityProvider>{children}</ActivityProvider>\n</UserSettingsProvider>\n```"},
-		{"id":"7980fe42dd5664cb","x":-1180,"y":60,"width":380,"height":380,"type":"text","text":"# UserSettingsProvider\n\n> - UseEffect pour charger les valeurs du localStorage dans le context\n\n```jsx\n<UserSettingsContext\nvalue={{\nstatus,\nprofile,\nathlete,\nnutrition,\nupdateProfile,\nupdateAthlete,\nupdateNutrition,\nresetNutrition,\n}}\n>\n{children}\n</UserSettingsContext>\n```\n"}
+		{"id":"dba56c0e9c6a4b50","type":"text","text":"# AppProvider\n```jsx\n<UserSettingsProvider>\n<ActivityProvider>{children}</ActivityProvider>\n</UserSettingsProvider>\n```","x":-1580,"y":60,"width":340,"height":200},
+		{"id":"7980fe42dd5664cb","type":"text","text":"# UserSettingsProvider\n\n> - UseEffect pour charger les valeurs du localStorage dans le context\n\n```jsx\n<UserSettingsContext\nvalue={{\nstatus,\nprofile,\nathlete,\nnutrition,\nupdateProfile,\nupdateAthlete,\nupdateNutrition,\nresetNutrition,\n}}\n>\n{children}\n</UserSettingsContext>\n```\n","x":-1100,"y":70,"width":380,"height":380},
+		{"id":"aa2a4d60b8b45300","x":-1100,"y":456,"width":380,"height":60,"type":"text","text":"status = **laoding** pendant l'hydratation"}
 	],
 	"edges":[
 		{"id":"2d1dd6eea7fb8502","fromNode":"38a88f2c517939cb","fromSide":"bottom","toNode":"7eb26f7b4586d1e0","toSide":"top"},

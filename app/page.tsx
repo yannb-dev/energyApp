@@ -10,7 +10,7 @@ export default function Home() {
 
         <h1 className="sr-only">Accueil</h1>
         <p className="text-sm text-muted">
-          Métabolisme de base, dépense du jour et coût énergétique et gestion de
+          Métabolisme de base, dépense du jour, coût énergétique et gestion de
           l&apos;alimentation pendant l&apos;effort.
         </p>
       </header>
