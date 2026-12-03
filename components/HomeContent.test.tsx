@@ -4,6 +4,10 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import HomeContent from "@/components/HomeContent";
+import {
+  incrementUpdateClicks,
+  ENGAGEMENT_STORAGE_KEY,
+} from "@/lib/engagementStorage";
 import { PROFILE_STORAGE_KEY, type ProfileSettings } from "@/lib/profileStorage";
 import { renderWithProviders } from "@/test/renderWithProviders";
 
@@ -68,6 +72,19 @@ function ToggleHome() {
 
 const showResults = () =>
   screen.getByRole("button", { name: "Voir mes résultats" });
+
+/** Bouton réel de `NutritionPlanner` (libellé « Voir mon plan »). */
+const showPlanButton = () =>
+  screen.getByRole("button", { name: "Voir mon plan" });
+
+const emailPrompt = () =>
+  screen.queryByRole("dialog", { name: "L'application te plaît ?" });
+
+function storedEngagement(): Record<string, unknown> {
+  return JSON.parse(
+    window.localStorage.getItem(ENGAGEMENT_STORAGE_KEY) ?? "{}",
+  ) as Record<string, unknown>;
+}
 
 describe("HomeContent", () => {
   beforeEach(() => {
@@ -270,5 +287,84 @@ describe("HomeContent", () => {
     expect(await screen.findByTestId("gpx-summary")).toBeInTheDocument();
     expect(screen.queryByTestId("gpx-profile")).not.toBeInTheDocument();
     expect(screen.queryByTestId("gpx-splits")).not.toBeInTheDocument();
+  });
+
+  it("n'affiche pas la popup email avant tout clic (exemple 5)", async () => {
+    storeProfile();
+    renderWithProviders(<HomeContent />);
+
+    await screen.findByRole("button", { name: "Voir mon plan" });
+    expect(emailPrompt()).not.toBeInTheDocument();
+  });
+
+  it("affiche la popup email une seule fois après un clic (exemple 4)", async () => {
+    incrementUpdateClicks();
+    renderWithProviders(<ToggleHome />);
+    const u = userEvent.setup();
+
+    expect(
+      await screen.findByRole("dialog", { name: "L'application te plaît ?" }),
+    ).toBeInTheDocument();
+
+    await u.click(screen.getByRole("button", { name: "Non merci" }));
+    await u.click(screen.getByRole("button", { name: "Démonter" }));
+    await u.click(screen.getByRole("button", { name: "Remonter" }));
+
+    expect(emailPrompt()).not.toBeInTheDocument();
+  });
+
+  it("le sixième « Voir mes résultats » valide mène au feedback (exemple 6)", async () => {
+    storeProfile();
+    renderWithProviders(<HomeContent />);
+    const u = userEvent.setup();
+
+    await u.selectOptions(screen.getByLabelText("Sport"), "course-modere");
+    await u.type(screen.getByLabelText("Distance (km)"), "10");
+    await u.type(screen.getByLabelText("Allure (min/km)"), "5:00");
+    await fillProduct(u);
+
+    for (let index = 0; index < 5; index += 1) {
+      await u.click(showPlanButton());
+    }
+    expect(navigation.push).toHaveBeenCalledTimes(5);
+    expect(navigation.push).toHaveBeenLastCalledWith("/nutrition");
+
+    await u.click(showPlanButton());
+
+    expect(navigation.push).toHaveBeenLastCalledWith("/feedback");
+    expect(storedEngagement().countViewPlan).toBe(6);
+  });
+
+  it("un « Voir mes résultats » invalide n'incrémente pas le compteur (exemple 7)", async () => {
+    renderWithProviders(<HomeContent />);
+    const u = userEvent.setup();
+
+    await u.click(showPlanButton());
+
+    expect(navigation.push).not.toHaveBeenCalled();
+    expect(storedEngagement().countViewPlan).toBeUndefined();
+  });
+
+  it("sixième affichage après feedback : reste sur le plan (exemple 8)", async () => {
+    storeProfile();
+    window.localStorage.setItem(
+      ENGAGEMENT_STORAGE_KEY,
+      JSON.stringify({
+        countBtnUpdate: 0,
+        countViewPlan: 5,
+        emailPromptShown: false,
+        feedbackDone: true,
+      }),
+    );
+    renderWithProviders(<HomeContent />);
+    const u = userEvent.setup();
+
+    await u.selectOptions(screen.getByLabelText("Sport"), "course-modere");
+    await u.type(screen.getByLabelText("Distance (km)"), "10");
+    await u.type(screen.getByLabelText("Allure (min/km)"), "5:00");
+    await fillProduct(u);
+    await u.click(showPlanButton());
+
+    expect(navigation.push).toHaveBeenLastCalledWith("/nutrition");
   });
 });
