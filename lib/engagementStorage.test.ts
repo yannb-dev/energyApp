@@ -2,12 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   ENGAGEMENT_STORAGE_KEY,
-  incrementUpdateClicks,
   incrementViewPlan,
   isFeedbackDone,
-  markEmailPromptShown,
   markFeedbackDone,
-  shouldShowEmailPrompt,
 } from "@/lib/engagementStorage";
 
 function store(value: unknown) {
@@ -31,10 +28,10 @@ describe("engagementStorage", () => {
   it("part de zéro et incrémente les affichages de plan (exemple 1)", () => {
     expect(incrementViewPlan()).toBe(1);
     expect(incrementViewPlan()).toBe(2);
-    expect(JSON.parse(window.localStorage.getItem(ENGAGEMENT_STORAGE_KEY) ?? "{}")).toEqual({
-      countBtnUpdate: 0,
+    expect(
+      JSON.parse(window.localStorage.getItem(ENGAGEMENT_STORAGE_KEY) ?? "{}"),
+    ).toEqual({
       countViewPlan: 2,
-      emailPromptShown: false,
       feedbackDone: false,
     });
   });
@@ -46,35 +43,18 @@ describe("engagementStorage", () => {
   });
 
   it("applique les valeurs par défaut quand le schéma échoue (exemple 2)", () => {
-    store({ countBtnUpdate: "x", countViewPlan: 4 });
+    store({ countViewPlan: "x" });
 
     expect(incrementViewPlan()).toBe(1);
   });
 
-  it("ne lève pas et n'affiche pas la popup quand localStorage lève (exemple 3)", () => {
+  it("ne lève pas quand localStorage lève à la lecture", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("stockage indisponible");
     });
 
-    expect(() => shouldShowEmailPrompt()).not.toThrow();
-    expect(shouldShowEmailPrompt()).toBe(false);
-  });
-
-  it("n'affiche pas la popup avant tout clic (exemple 5)", () => {
-    expect(shouldShowEmailPrompt()).toBe(false);
-  });
-
-  it("affiche la popup après un clic tant qu'elle n'a pas été vue", () => {
-    incrementUpdateClicks();
-
-    expect(shouldShowEmailPrompt()).toBe(true);
-  });
-
-  it("affiche la popup une seule fois", () => {
-    incrementUpdateClicks();
-    markEmailPromptShown();
-
-    expect(shouldShowEmailPrompt()).toBe(false);
+    expect(() => incrementViewPlan()).not.toThrow();
+    expect(incrementViewPlan()).toBe(1);
   });
 
   it("ne lève pas quand localStorage lève à l'écriture", () => {
@@ -82,7 +62,7 @@ describe("engagementStorage", () => {
       throw new Error("quota dépassé");
     });
 
-    expect(() => incrementUpdateClicks()).not.toThrow();
+    expect(() => incrementViewPlan()).not.toThrow();
     expect(() => markFeedbackDone()).not.toThrow();
   });
 

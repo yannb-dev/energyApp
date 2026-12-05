@@ -85,18 +85,19 @@ export default function FeedbackForm() {
     handleSubmit,
     formState: { errors },
   } = useForm<FeedbackFormValues>({
-    defaultValues: { comment: "", website: "" },
+    defaultValues: { comment: "", email: "", consent: false, website: "" },
     resolver: zodResolver(feedbackFormSchema, undefined, { raw: true }),
   });
 
   async function onSubmit(values: FeedbackFormValues) {
     setStatus("sending");
     const sent = await sendContact({
-      kind: "feedback",
       frequency: values.frequency,
       mobile: values.mobile,
       savePlans: values.savePlans,
       comment: values.comment,
+      email: values.email,
+      consent: values.consent,
       website: values.website,
     });
 
@@ -188,6 +189,71 @@ export default function FeedbackForm() {
             message={errors.comment?.message}
           />
         </div>
+
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-sm font-semibold text-ink">
+            Suivre l&apos;application (facultatif)
+          </legend>
+          <p className="text-sm leading-relaxed text-muted">
+            Si tu souhaites suivre les mises à jour, les évolutions et être le
+            premier à tester l&apos;application mobile Android gratuitement,
+            ajoute ton adresse email.
+          </p>
+
+          <div>
+            <label htmlFor={`${formId}-email`} className={FIELD_LABEL}>
+              Adresse email
+            </label>
+            <input
+              id={`${formId}-email`}
+              type="email"
+              autoComplete="email"
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={
+                errors.email ? `${formId}-email-erreur` : undefined
+              }
+              className={FIELD}
+              {...register("email")}
+            />
+            <FieldError
+              id={`${formId}-email-erreur`}
+              message={errors.email?.message}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor={`${formId}-consent`}
+              className="flex items-start gap-2 text-sm text-ink"
+            >
+              <input
+                id={`${formId}-consent`}
+                type="checkbox"
+                aria-invalid={errors.consent ? true : undefined}
+                aria-describedby={
+                  errors.consent ? `${formId}-consent-erreur` : undefined
+                }
+                className="mt-1 h-4 w-4 shrink-0 accent-accent"
+                {...register("consent")}
+              />
+              <span>
+                J&apos;accepte que mon adresse email soit utilisée uniquement
+                pour m&apos;informer des évolutions de l&apos;application.
+              </span>
+            </label>
+            <FieldError
+              id={`${formId}-consent-erreur`}
+              message={errors.consent?.message}
+            />
+          </div>
+
+          <p className="text-xs leading-relaxed text-muted">
+            Ton adresse est transmise par email au développeur de
+            l&apos;application, sans être enregistrée dans une base de données.
+            Tu peux te désinscrire à tout moment en répondant à un de ses
+            emails.
+          </p>
+        </fieldset>
 
         <div aria-hidden="true" className="hidden">
           <label htmlFor={`${formId}-website`}>Site web</label>

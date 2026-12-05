@@ -9,7 +9,6 @@ import {
   type AthleteSettings,
 } from "@/lib/athleteStorage";
 import type { EffortFormValues } from "@/lib/effort";
-import { ENGAGEMENT_STORAGE_KEY } from "@/lib/engagementStorage";
 import { buildTrack, parseGpx } from "@/lib/gpx";
 import type { Product } from "@/lib/products";
 import { NUTRITION_STORAGE_KEY, type NutritionSettings } from "@/lib/nutritionStorage";
@@ -197,23 +196,6 @@ describe("NutritionPlanView", () => {
       "href",
       "/",
     );
-  });
-
-  it("compte un clic sur « Modifier mes données » (exemple 4)", async () => {
-    store();
-
-    renderPlan();
-
-    const link = await screen.findByRole("link", {
-      name: "Modifier mes données",
-    });
-    await userEvent.setup().click(link);
-
-    expect(link).toHaveAttribute("href", "/");
-    const stored = JSON.parse(
-      window.localStorage.getItem(ENGAGEMENT_STORAGE_KEY) ?? "{}",
-    ) as Record<string, unknown>;
-    expect(stored.countBtnUpdate).toBe(1);
   });
 
   it("déduit la boisson du budget et la présente dans une tuile (exemple 6)", async () => {

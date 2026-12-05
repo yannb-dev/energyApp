@@ -6,6 +6,13 @@ import { POST } from "@/app/api/contact/route";
 const TOKEN = "r".repeat(32);
 const TO_EMAIL = "pro@exemple.fr";
 
+/** Réponses obligatoires de référence du feedback. */
+const ANSWERS = {
+  frequency: "each-outing",
+  mobile: "no-opinion",
+  savePlans: "yes",
+};
+
 function contactRequest(body: unknown): Request {
   return new Request("http://localhost/api/contact", {
     method: "POST",
@@ -39,9 +46,9 @@ describe("POST /api/contact", () => {
     vi.unstubAllEnvs();
   });
 
-  it("envoie une inscription à Resend (exemple 11)", async () => {
+  it("envoie un feedback sans email (exemple 1)", async () => {
     const response = await POST(
-      contactRequest({ kind: "subscribe", email: "a@b.fr", consent: true }),
+      contactRequest({ ...ANSWERS, comment: "Très pratique." }),
     );
 
     expect(response.status).toBe(200);
@@ -50,17 +57,46 @@ describe("POST /api/contact", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.resend.com/emails");
 
     const body = sentBody(fetchMock);
-    expect(body.subject).toBe("Nouvel inscrit : a@b.fr");
-    expect(body.reply_to).toBe("a@b.fr");
+    expect(body.subject).toBe("Nouveau retour utilisateur");
+    expect(body.reply_to).toBeUndefined();
     expect(body.to).toBe(TO_EMAIL);
     expect(body.from).toBe("kcalapp <onboarding@resend.dev>");
-    expect(body.text).toContain("a@b.fr");
+    expect(body.text).toContain("Avant chaque sortie longue");
+    expect(body.text).toContain("Sans avis");
+    expect(body.text).toContain("Oui");
+    expect(body.text).toContain("Très pratique.");
+    expect(body.text).not.toContain("Adresse email");
     expect(body).not.toHaveProperty("html");
   });
 
-  it("refuse un consentement absent (exemple 12)", async () => {
+  it("ajoute l'adresse email et le consentement (exemple 2)", async () => {
     const response = await POST(
-      contactRequest({ kind: "subscribe", email: "a@b.fr", consent: false }),
+      contactRequest({ ...ANSWERS, email: "a@b.fr", consent: true }),
+    );
+
+    expect(response.status).toBe(200);
+
+    const body = sentBody(fetchMock);
+    expect(body.subject).toContain("+ inscription");
+    expect(body.reply_to).toBe("a@b.fr");
+    expect(body.text).toContain("Adresse email : a@b.fr");
+    expect(body.text).toContain("Consentement : oui");
+    expect(body).not.toHaveProperty("html");
+  });
+
+  it("refuse une adresse email invalide (exemple 6)", async () => {
+    const response = await POST(
+      contactRequest({ ...ANSWERS, email: "pas-un-email", consent: true }),
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({ error: "invalid" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("refuse un consentement absent quand un email est saisi", async () => {
+    const response = await POST(
+      contactRequest({ ...ANSWERS, email: "a@b.fr", consent: false }),
     );
 
     expect(response.status).toBe(400);
@@ -82,12 +118,7 @@ describe("POST /api/contact", () => {
 
   it("ignore en silence un honeypot rempli (exemple 13)", async () => {
     const response = await POST(
-      contactRequest({
-        kind: "subscribe",
-        email: "a@b.fr",
-        consent: true,
-        website: "x",
-      }),
+      contactRequest({ ...ANSWERS, website: "x" }),
     );
 
     expect(response.status).toBe(200);
@@ -99,9 +130,7 @@ describe("POST /api/contact", () => {
     vi.stubEnv("RESEND_TOKEN", "");
     vi.stubEnv("CONTACT_TO_EMAIL", "");
 
-    const response = await POST(
-      contactRequest({ kind: "subscribe", email: "a@b.fr", consent: true }),
-    );
+    const response = await POST(contactRequest(ANSWERS));
 
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({ error: "unavailable" });
@@ -111,9 +140,7 @@ describe("POST /api/contact", () => {
   it("répond 502 quand Resend échoue (exemple 15)", async () => {
     fetchMock.mockResolvedValueOnce(resendResponse(false, 500));
 
-    const response = await POST(
-      contactRequest({ kind: "subscribe", email: "a@b.fr", consent: true }),
-    );
+    const response = await POST(contactRequest(ANSWERS));
 
     expect(response.status).toBe(502);
     await expect(response.json()).resolves.toEqual({ error: "send_failed" });
@@ -122,32 +149,8 @@ describe("POST /api/contact", () => {
   it("répond 502 quand le réseau lève", async () => {
     fetchMock.mockRejectedValueOnce(new Error("réseau"));
 
-    const response = await POST(
-      contactRequest({ kind: "subscribe", email: "a@b.fr", consent: true }),
-    );
+    const response = await POST(contactRequest(ANSWERS));
 
     expect(response.status).toBe(502);
-  });
-
-  it("envoie un feedback en texte brut avec les libellés français", async () => {
-    const response = await POST(
-      contactRequest({
-        kind: "feedback",
-        frequency: "each-outing",
-        mobile: "no-opinion",
-        savePlans: "yes",
-        comment: "Très pratique.",
-      }),
-    );
-
-    expect(response.status).toBe(200);
-
-    const body = sentBody(fetchMock);
-    expect(body.subject).toBe("Nouveau retour utilisateur");
-    expect(body.text).toContain("Avant chaque sortie longue");
-    expect(body.text).toContain("Sans avis");
-    expect(body.text).toContain("Oui");
-    expect(body.text).toContain("Très pratique.");
-    expect(body).not.toHaveProperty("html");
   });
 });

@@ -11,7 +11,6 @@ import CourseProfile from "@/components/results/CourseProfile";
 import EnergySummary from "@/components/results/EnergySummary";
 import ProductRecap from "@/components/results/ProductRecap";
 import { parseDecimal } from "@/lib/energy";
-import { incrementUpdateClicks } from "@/lib/engagementStorage";
 import {
   buildMultiProductTimeline,
   computeMultiProductPlan,
@@ -213,7 +212,6 @@ export default function NutritionPlanView() {
     <div className="flex flex-col gap-4">
       <Link
         href="/"
-        onClick={incrementUpdateClicks}
         className={`motion-safe:animate-rise ${LINK}`}
       >
         Modifier mes données

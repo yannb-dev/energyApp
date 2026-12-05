@@ -35,30 +35,52 @@ export const SAVE_PLANS_LABELS: Record<FeedbackSavePlans, string> = {
 export const COMMENT_MAX_LENGTH = 500;
 
 const INVALID_ANSWER = "Choisis une réponse";
+const INVALID_EMAIL = "Adresse email invalide";
+const CONSENT_REQUIRED = "Coche la case pour continuer";
 
-/** Popup email : adresse valide, consentement obligatoire. */
-export const subscribeFormSchema = z.object({
-  email: z.email({ message: "Adresse email invalide" }),
-  consent: z.literal(true, { message: "Coche la case pour continuer" }),
-  website: z.string().max(0).optional(),
-});
+/**
+ * Formulaire de retour d'expérience : trois réponses obligatoires, et une
+ * inscription facultative (email + consentement exigé seulement si un email
+ * est saisi).
+ */
+export const feedbackFormSchema = z
+  .object({
+    frequency: z.enum(FREQUENCY_ANSWERS, { message: INVALID_ANSWER }),
+    mobile: z.enum(MOBILE_ANSWERS, { message: INVALID_ANSWER }),
+    savePlans: z.enum(SAVE_PLANS_ANSWERS, { message: INVALID_ANSWER }),
+    comment: z
+      .string()
+      .trim()
+      .max(COMMENT_MAX_LENGTH, {
+        message: `Le commentaire est limité à ${COMMENT_MAX_LENGTH} caractères.`,
+      })
+      .optional(),
+    /** Chaîne vide : pas d'inscription. */
+    email: z.string().trim().optional(),
+    consent: z.boolean().optional(),
+    website: z.string().max(0).optional(),
+  })
+  .superRefine((values, ctx) => {
+    if (!values.email) {
+      return;
+    }
 
-export type SubscribeFormValues = z.input<typeof subscribeFormSchema>;
+    if (!z.email().safeParse(values.email).success) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["email"],
+        message: INVALID_EMAIL,
+      });
+    }
 
-/** Formulaire de retour d'expérience : trois réponses obligatoires. */
-export const feedbackFormSchema = z.object({
-  frequency: z.enum(FREQUENCY_ANSWERS, { message: INVALID_ANSWER }),
-  mobile: z.enum(MOBILE_ANSWERS, { message: INVALID_ANSWER }),
-  savePlans: z.enum(SAVE_PLANS_ANSWERS, { message: INVALID_ANSWER }),
-  comment: z
-    .string()
-    .trim()
-    .max(COMMENT_MAX_LENGTH, {
-      message: `Le commentaire est limité à ${COMMENT_MAX_LENGTH} caractères.`,
-    })
-    .optional(),
-  website: z.string().max(0).optional(),
-});
+    if (values.consent !== true) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["consent"],
+        message: CONSENT_REQUIRED,
+      });
+    }
+  });
 
 export type FeedbackFormValues = z.input<typeof feedbackFormSchema>;
 
@@ -66,15 +88,8 @@ export type FeedbackFormValues = z.input<typeof feedbackFormSchema>;
  * Corps accepté par `POST /api/contact`. Le honeypot y est volontairement
  * permissif : c'est la route qui l'ignore en silence.
  */
-export const contactRequestSchema = z.discriminatedUnion("kind", [
-  subscribeFormSchema.extend({
-    kind: z.literal("subscribe"),
-    website: z.string().optional(),
-  }),
-  feedbackFormSchema.extend({
-    kind: z.literal("feedback"),
-    website: z.string().optional(),
-  }),
-]);
+export const contactRequestSchema = feedbackFormSchema.safeExtend({
+  website: z.string().optional(),
+});
 
 export type ContactRequest = z.infer<typeof contactRequestSchema>;

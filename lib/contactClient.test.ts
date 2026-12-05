@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { sendContact } from "@/lib/contactClient";
 
 const PAYLOAD = {
-  kind: "subscribe",
-  email: "a@b.fr",
-  consent: true,
+  frequency: "sometimes",
+  mobile: "no-opinion",
+  savePlans: "yes",
+  comment: "",
+  email: "",
+  consent: false,
+  website: "",
 } satisfies Parameters<typeof sendContact>[0];
 
 describe("sendContact", () => {

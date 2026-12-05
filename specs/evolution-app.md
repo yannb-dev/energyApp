@@ -176,22 +176,22 @@ Question fixe : [
 
 ### 12. Incrémentation d'une récupération d'email et d'un formulaire sur l'expérience utilisateur.
 
-Ajout d'un item "countBtnUpdate" dans le localStorage pour analyser la navigation de l'utilisateur
-
-> - Au premier click sur le <button>Modifier mes données</button> _countBtnUpdate_ = ++1 et if (_countBtnUpdate_ = 1) **une infotools s'ouvre afin de récupérer l'email de l'utilisateur** email stocké en BDD via une API ROUTER _RESEND me permet il de renvoyer les adresses mails vers une adresse professionnelle sans les stocker en BDD ?_
-
-<h1>L'application te plait ?</h1>
-<p>Si tu souhaites suivre les mises à jour, les évolutions et être le premier à tester l'application mobile Android gratuitement, ajoutes ton adresse email<p>
-<input>Adresse mail</input>
-Possibiliter de refuser et de continuer la navigation.
-
-Ajout d'un item "countViewPlan" dans le localStorage pour analyser la nivagation utilisateur
+Ajout d'un item "countViewPlan" dans le localStorage pour analyser la navigation utilisateur
 
 > - Au 6ème click sur le <button>Voir mon plan</button> _countViewPlan_ = ++1 et if (_countViewPlan_ = 6) **redirect vers /feedback pour une série de question afin d'avoir un retour constructif de l'expérience utilisateur**
 
 <p>A quelle fréquence utilises tu l'application ?</p>
 <p>Une application mobile serait elle plus pertinante ?</p>
 <p>Souhaites tu sauvegarder tes plans ?</p>
+
+Récupération facultative de l'email, intégrée au formulaire de feedback (SPEC-12.1)
+
+> - La popup affichée après un clic sur <button>Modifier mes données</button> est remplacée par un champ email facultatif dans le formulaire `/feedback` : un seul geste et un seul envoi.
+> - L'email est transmis par email via une API ROUTER _RESEND_ vers une adresse professionnelle, sans stockage en BDD.
+
+<p>Suivre l'application (facultatif)</p>
+<p>Si tu souhaites suivre les mises à jour, les évolutions et être le premier à tester l'application mobile Android gratuitement, ajoute ton adresse email.</p>
+<input>Adresse email</input> + case de consentement, exigée seulement si un email est saisi. Possibilité d'envoyer le feedback sans email.
 
 ### 13. Incrémentation de la timeline sur le profil altimétrique, modification direct sur profil des temps de prises par l'utilisateur.
 

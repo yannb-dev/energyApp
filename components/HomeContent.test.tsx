@@ -4,10 +4,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import HomeContent from "@/components/HomeContent";
-import {
-  incrementUpdateClicks,
-  ENGAGEMENT_STORAGE_KEY,
-} from "@/lib/engagementStorage";
+import { ENGAGEMENT_STORAGE_KEY } from "@/lib/engagementStorage";
 import { PROFILE_STORAGE_KEY, type ProfileSettings } from "@/lib/profileStorage";
 import { renderWithProviders } from "@/test/renderWithProviders";
 
@@ -76,9 +73,6 @@ const showResults = () =>
 /** Bouton réel de `NutritionPlanner` (libellé « Voir mon plan »). */
 const showPlanButton = () =>
   screen.getByRole("button", { name: "Voir mon plan" });
-
-const emailPrompt = () =>
-  screen.queryByRole("dialog", { name: "L'application te plaît ?" });
 
 function storedEngagement(): Record<string, unknown> {
   return JSON.parse(
@@ -289,28 +283,17 @@ describe("HomeContent", () => {
     expect(screen.queryByTestId("gpx-splits")).not.toBeInTheDocument();
   });
 
-  it("n'affiche pas la popup email avant tout clic (exemple 5)", async () => {
+  it("n'ouvre aucune fenêtre au montage, quel que soit l'état stocké (exemple 10)", async () => {
     storeProfile();
+    window.localStorage.setItem(
+      ENGAGEMENT_STORAGE_KEY,
+      JSON.stringify({ countViewPlan: 2, feedbackDone: false }),
+    );
     renderWithProviders(<HomeContent />);
 
     await screen.findByRole("button", { name: "Voir mon plan" });
-    expect(emailPrompt()).not.toBeInTheDocument();
-  });
 
-  it("affiche la popup email une seule fois après un clic (exemple 4)", async () => {
-    incrementUpdateClicks();
-    renderWithProviders(<ToggleHome />);
-    const u = userEvent.setup();
-
-    expect(
-      await screen.findByRole("dialog", { name: "L'application te plaît ?" }),
-    ).toBeInTheDocument();
-
-    await u.click(screen.getByRole("button", { name: "Non merci" }));
-    await u.click(screen.getByRole("button", { name: "Démonter" }));
-    await u.click(screen.getByRole("button", { name: "Remonter" }));
-
-    expect(emailPrompt()).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("le sixième « Voir mes résultats » valide mène au feedback (exemple 6)", async () => {
@@ -350,9 +333,7 @@ describe("HomeContent", () => {
     window.localStorage.setItem(
       ENGAGEMENT_STORAGE_KEY,
       JSON.stringify({
-        countBtnUpdate: 0,
         countViewPlan: 5,
-        emailPromptShown: false,
         feedbackDone: true,
       }),
     );

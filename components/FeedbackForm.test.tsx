@@ -18,6 +18,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+const CONSENT = /J'accepte que mon adresse email/;
+
 function storedEngagement(): Record<string, unknown> {
   return JSON.parse(
     window.localStorage.getItem(ENGAGEMENT_STORAGE_KEY) ?? "{}",
@@ -50,7 +52,7 @@ describe("FeedbackForm", () => {
     sendContact.mockReset();
   });
 
-  it("affiche le titre et les trois questions", () => {
+  it("affiche le titre, les trois questions et le bloc email facultatif", () => {
     render(<FeedbackForm />);
 
     expect(
@@ -69,6 +71,13 @@ describe("FeedbackForm", () => {
     expect(
       screen.getByRole("group", { name: "Souhaites-tu sauvegarder tes plans ?" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Suivre l'application (facultatif)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Adresse email")).toHaveAttribute(
+      "autocomplete",
+      "email",
+    );
   });
 
   it("exige une réponse à chaque question (exemple 16)", async () => {
@@ -93,11 +102,12 @@ describe("FeedbackForm", () => {
       await screen.findByText("Merci pour ton retour !"),
     ).toBeInTheDocument();
     expect(sendContact).toHaveBeenCalledWith({
-      kind: "feedback",
       frequency: "sometimes",
       mobile: "no-opinion",
       savePlans: "yes",
       comment: "Très utile.",
+      email: "",
+      consent: false,
       website: "",
     });
     expect(storedEngagement().feedbackDone).toBe(true);
@@ -105,6 +115,43 @@ describe("FeedbackForm", () => {
       "href",
       "/nutrition",
     );
+  });
+
+  it("refuse un email sans case cochée et n'envoie rien (exemple 7)", async () => {
+    render(<FeedbackForm />);
+    const u = await answerAll();
+
+    await u.type(screen.getByLabelText("Adresse email"), "a@b.fr");
+    await u.click(screen.getByRole("button", { name: "Envoyer mon avis" }));
+
+    expect(
+      screen.getByText("Coche la case pour continuer"),
+    ).toBeInTheDocument();
+    expect(sendContact).not.toHaveBeenCalled();
+  });
+
+  it("envoie l'email et le consentement cochés (exemple 8)", async () => {
+    sendContact.mockResolvedValue(true);
+    render(<FeedbackForm />);
+    const u = await answerAll();
+
+    await u.type(screen.getByLabelText("Adresse email"), "a@b.fr");
+    await u.click(screen.getByLabelText(CONSENT));
+    await u.click(screen.getByRole("button", { name: "Envoyer mon avis" }));
+
+    expect(
+      await screen.findByText("Merci pour ton retour !"),
+    ).toBeInTheDocument();
+    expect(sendContact).toHaveBeenCalledWith({
+      frequency: "sometimes",
+      mobile: "no-opinion",
+      savePlans: "yes",
+      comment: "",
+      email: "a@b.fr",
+      consent: true,
+      website: "",
+    });
+    expect(storedEngagement().feedbackDone).toBe(true);
   });
 
   it("affiche l'erreur d'envoi et garde le formulaire", async () => {

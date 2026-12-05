@@ -9,11 +9,11 @@ const TRIGGER =
 const BADGE =
   "flex h-6 w-6 items-center justify-center rounded-full border border-line bg-surface-2 text-xs font-semibold text-accent";
 /** Voile : le fond de l'application reste visible mais flou. */
-export const BACKDROP = "absolute inset-0 bg-canvas/80 backdrop-blur-sm";
+const BACKDROP = "absolute inset-0 bg-canvas/80 backdrop-blur-sm";
 /** Panneau : centré dans la vue, jamais plus haut ou plus large que l'écran. */
-export const PANEL =
+const PANEL =
   "relative z-10 max-h-[calc(100dvh_-_4rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-lg shadow-canvas/60 motion-safe:animate-rise";
-export const CLOSE =
+const CLOSE =
   "-mt-2 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base text-muted outline-none transition-colors duration-200 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent-strong";
 
 /** Panneau ouvert, s'il y en a un : un seul à la fois. */

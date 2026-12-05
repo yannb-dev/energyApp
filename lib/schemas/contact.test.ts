@@ -3,63 +3,18 @@ import { describe, expect, it } from "vitest";
 import {
   contactRequestSchema,
   feedbackFormSchema,
-  subscribeFormSchema,
 } from "@/lib/schemas/contact";
 
-describe("subscribeFormSchema", () => {
-  it("accepte une adresse valide avec consentement", () => {
-    const result = subscribeFormSchema.safeParse({
-      email: "a@b.fr",
-      consent: true,
-    });
-
-    expect(result.success).toBe(true);
-  });
-
-  it("refuse une adresse invalide", () => {
-    const result = subscribeFormSchema.safeParse({
-      email: "pas-un-email",
-      consent: true,
-    });
-
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe("Adresse email invalide");
-    }
-  });
-
-  it("exige le consentement", () => {
-    const result = subscribeFormSchema.safeParse({
-      email: "a@b.fr",
-      consent: false,
-    });
-
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe(
-        "Coche la case pour continuer",
-      );
-    }
-  });
-
-  it("refuse un honeypot rempli", () => {
-    const result = subscribeFormSchema.safeParse({
-      email: "a@b.fr",
-      consent: true,
-      website: "x",
-    });
-
-    expect(result.success).toBe(false);
-  });
-});
+/** Réponses obligatoires de référence du feedback. */
+const ANSWERS = {
+  frequency: "sometimes",
+  mobile: "no-opinion",
+  savePlans: "yes",
+} as const;
 
 describe("feedbackFormSchema", () => {
   it("accepte trois réponses et un commentaire vide", () => {
-    const result = feedbackFormSchema.safeParse({
-      frequency: "sometimes",
-      mobile: "no-opinion",
-      savePlans: "yes",
-    });
+    const result = feedbackFormSchema.safeParse(ANSWERS);
 
     expect(result.success).toBe(true);
   });
@@ -88,20 +43,75 @@ describe("feedbackFormSchema", () => {
 
   it("limite le commentaire à 500 caractères", () => {
     const result = feedbackFormSchema.safeParse({
-      frequency: "first",
-      mobile: "yes",
-      savePlans: "no",
+      ...ANSWERS,
       comment: "a".repeat(501),
     });
 
     expect(result.success).toBe(false);
   });
+
+  it("refuse une adresse email invalide (exemple 3)", () => {
+    const result = feedbackFormSchema.safeParse({
+      ...ANSWERS,
+      email: "pas-un-email",
+      consent: true,
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const issue = result.error.issues.find(
+        (candidate) => candidate.path.join(".") === "email",
+      );
+      expect(issue?.message).toBe("Adresse email invalide");
+    }
+  });
+
+  it("exige le consentement quand un email est saisi (exemple 4)", () => {
+    const result = feedbackFormSchema.safeParse({
+      ...ANSWERS,
+      email: "a@b.fr",
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const issue = result.error.issues.find(
+        (candidate) => candidate.path.join(".") === "consent",
+      );
+      expect(issue?.message).toBe("Coche la case pour continuer");
+    }
+  });
+
+  it("accepte un email vide avec consentement coché (exemple 5)", () => {
+    const result = feedbackFormSchema.safeParse({
+      ...ANSWERS,
+      email: "",
+      consent: true,
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("accepte un email valide avec consentement", () => {
+    const result = feedbackFormSchema.safeParse({
+      ...ANSWERS,
+      email: "a@b.fr",
+      consent: true,
+    });
+
+    expect(result.success).toBe(true);
+  });
 });
 
 describe("contactRequestSchema", () => {
-  it("accepte une inscription", () => {
+  it("accepte un feedback complet", () => {
+    const result = contactRequestSchema.safeParse(ANSWERS);
+
+    expect(result.success).toBe(true);
+  });
+
+  it("accepte un feedback avec email et consentement", () => {
     const result = contactRequestSchema.safeParse({
-      kind: "subscribe",
+      ...ANSWERS,
       email: "a@b.fr",
       consent: true,
     });
@@ -109,22 +119,11 @@ describe("contactRequestSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("accepte un feedback", () => {
+  it("refuse une adresse email invalide", () => {
     const result = contactRequestSchema.safeParse({
-      kind: "feedback",
-      frequency: "first",
-      mobile: "yes",
-      savePlans: "yes",
-    });
-
-    expect(result.success).toBe(true);
-  });
-
-  it("refuse un consentement absent", () => {
-    const result = contactRequestSchema.safeParse({
-      kind: "subscribe",
-      email: "a@b.fr",
-      consent: false,
+      ...ANSWERS,
+      email: "pas-un-email",
+      consent: true,
     });
 
     expect(result.success).toBe(false);
@@ -132,22 +131,10 @@ describe("contactRequestSchema", () => {
 
   it("accepte un honeypot rempli : la route l'ignore", () => {
     const result = contactRequestSchema.safeParse({
-      kind: "subscribe",
-      email: "a@b.fr",
-      consent: true,
+      ...ANSWERS,
       website: "x",
     });
 
     expect(result.success).toBe(true);
-  });
-
-  it("refuse un type inconnu", () => {
-    const result = contactRequestSchema.safeParse({
-      kind: "autre",
-      email: "a@b.fr",
-      consent: true,
-    });
-
-    expect(result.success).toBe(false);
   });
 });

@@ -20,23 +20,8 @@ type EmailMessage = {
   text: string;
 };
 
-/** Corps de l'email, adapté au type de message. */
+/** Corps de l'email : feedback, avec une inscription facultative. */
 function buildEmail(request: ContactRequest, to: string): EmailMessage {
-  if (request.kind === "subscribe") {
-    return {
-      from: FROM,
-      to,
-      subject: `Nouvel inscrit : ${request.email}`,
-      reply_to: request.email,
-      text: [
-        "Nouvelle inscription pour suivre les évolutions de l'application.",
-        "",
-        `Adresse email : ${request.email}`,
-        "Consentement : oui",
-      ].join("\n"),
-    };
-  }
-
   const lines = [
     "Nouveau retour utilisateur.",
     "",
@@ -53,6 +38,18 @@ function buildEmail(request: ContactRequest, to: string): EmailMessage {
   const comment = request.comment?.trim();
   if (comment) {
     lines.push("", "Un commentaire ?", comment);
+  }
+
+  const email = request.email;
+  if (email) {
+    lines.push("", `Adresse email : ${email}`, "Consentement : oui");
+    return {
+      from: FROM,
+      to,
+      subject: "Nouveau retour utilisateur + inscription",
+      reply_to: email,
+      text: lines.join("\n"),
+    };
   }
 
   return {

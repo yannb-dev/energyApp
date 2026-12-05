@@ -5,11 +5,10 @@
  * valide Paramètres, Activité et Nutrition, puis navigue vers `/nutrition`.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormProvider, useWatch } from "react-hook-form";
 
-import EmailPrompt from "@/components/EmailPrompt";
 import EnergyCalculator from "@/components/EnergyCalculator";
 import InfoTooltip from "@/components/InfoTooltip";
 import NutritionPlanner from "@/components/NutritionPlanner";
@@ -21,12 +20,7 @@ import { useActivity } from "@/components/providers/ActivityProvider";
 import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import { validateInputs } from "@/lib/energy";
 import { validateEffort } from "@/lib/effort";
-import {
-  incrementViewPlan,
-  isFeedbackDone,
-  markEmailPromptShown,
-  shouldShowEmailPrompt,
-} from "@/lib/engagementStorage";
+import { incrementViewPlan, isFeedbackDone } from "@/lib/engagementStorage";
 import { CAPS_HELP, CARB_DURATION_GUIDE } from "@/lib/helpTexts";
 import { findSport, supportsGpx } from "@/lib/sports";
 
@@ -48,15 +42,6 @@ function HomeForm() {
   const forms = useNutritionForms();
   /** Passe à true au premier « Voir mes résultats » : les champs vides s'annoncent. */
   const [attempted, setAttempted] = useState(false);
-  /** Popup email : ouverte une seule fois, après un clic sur « Modifier mes données ». */
-  const [emailPromptOpen, setEmailPromptOpen] = useState(shouldShowEmailPrompt);
-
-  // Marquée à l'ouverture : elle ne réapparaîtra pas, même après rechargement.
-  useEffect(() => {
-    if (emailPromptOpen) {
-      markEmailPromptShown();
-    }
-  }, [emailPromptOpen]);
 
   const profileValues = useWatch({
     control: settingsForm.form.control,
@@ -65,9 +50,7 @@ function HomeForm() {
 
   const sport = findSport(activity.sportId);
   const gpxMode =
-    activity.inputMode === "gpx" &&
-    sport !== undefined &&
-    supportsGpx(sport);
+    activity.inputMode === "gpx" && sport !== undefined && supportsGpx(sport);
 
   const sex =
     profileValues.sex === "male" || profileValues.sex === "female"
@@ -95,7 +78,9 @@ function HomeForm() {
 
     if (settingsOk && activityOk && nutritionOk && minutes !== null) {
       const count = incrementViewPlan();
-      router.push(count === 6 && !isFeedbackDone() ? "/feedback" : "/nutrition");
+      router.push(
+        count === 3 && !isFeedbackDone() ? "/feedback" : "/nutrition",
+      );
     }
   }
 
@@ -162,9 +147,6 @@ function HomeForm() {
         forms={forms}
         onShowResults={() => void handleShowResults()}
       />
-      {emailPromptOpen ? (
-        <EmailPrompt onClose={() => setEmailPromptOpen(false)} />
-      ) : null}
     </>
   );
 }
