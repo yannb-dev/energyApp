@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import HomeContent from "@/components/HomeContent";
 import { ENGAGEMENT_STORAGE_KEY } from "@/lib/engagementStorage";
-import { PROFILE_STORAGE_KEY, type ProfileSettings } from "@/lib/profileStorage";
+import {
+  PROFILE_STORAGE_KEY,
+  type ProfileSettings,
+} from "@/lib/profileStorage";
 import { renderWithProviders } from "@/test/renderWithProviders";
 
 const navigation = vi.hoisted(() => ({
@@ -67,8 +70,7 @@ function ToggleHome() {
   );
 }
 
-const showResults = () =>
-  screen.getByRole("button", { name: "Voir mes résultats" });
+const showResults = () => screen.getByRole("button", { name: "Voir mon plan" });
 
 /** Bouton réel de `NutritionPlanner` (libellé « Voir mon plan »). */
 const showPlanButton = () =>
@@ -171,9 +173,7 @@ describe("HomeContent", () => {
     expect(screen.getByText("Choisis un sexe.")).toBeInTheDocument();
     expect(screen.getByText("L'âge est obligatoire.")).toBeInTheDocument();
     expect(screen.getByText("Le poids est obligatoire.")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.getByLabelText("Homme")).toHaveFocus(),
-    );
+    await waitFor(() => expect(screen.getByLabelText("Homme")).toHaveFocus());
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
@@ -212,7 +212,9 @@ describe("HomeContent", () => {
     await fillProduct(u);
     await u.click(showResults());
 
-    expect(screen.getByText("Renseigne la durée dans le bloc Activité.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Renseigne la durée dans le bloc Activité."),
+    ).toBeInTheDocument();
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
@@ -238,7 +240,9 @@ describe("HomeContent", () => {
     expect(showResults()).toBeInTheDocument();
 
     const activity = screen.getByRole("region", { name: "Activité" });
-    expect(within(activity).getByText("Plafond à respecter")).toBeInTheDocument();
+    expect(
+      within(activity).getByText("Plafond à respecter"),
+    ).toBeInTheDocument();
   });
 
   it("affiche les repères de glucides selon la durée dans l'aide du plafond (exemple 10)", async () => {
