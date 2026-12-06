@@ -4,6 +4,7 @@
  */
 
 export * from "@/lib/schemas/athlete";
+export * from "@/lib/schemas/contact";
 export * from "@/lib/schemas/effort";
 export * from "@/lib/schemas/errors";
 export * from "@/lib/schemas/fields";

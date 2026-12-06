@@ -1,13 +1,15 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import NutritionPlanView from "@/components/NutritionPlanView";
+import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import {
   ATHLETE_STORAGE_KEY,
   type AthleteSettings,
 } from "@/lib/athleteStorage";
+import { computeBmr } from "@/lib/energy";
 import type { EffortFormValues } from "@/lib/effort";
 import { buildTrack, parseGpx } from "@/lib/gpx";
 import type { Product } from "@/lib/products";
@@ -18,9 +20,26 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 /** Force le débit d'eau pour éprouver le dépassement du plafond hydrique. */
 const water = vi.hoisted(() => ({ override: null as number | null }));
 
+/** Identifiant de navigation courant, comme `useRouter().bfcacheId`. */
+const navigation = vi.hoisted(() => ({ bfcacheId: "vue-1" }));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ bfcacheId: navigation.bfcacheId }),
+}));
+
 vi.mock("next/link", () => ({
-  default: ({ href, children, className }: { href: string; children: ReactNode; className?: string }) => (
-    <a href={href} className={className}>
+  default: ({
+    href,
+    children,
+    className,
+    onClick,
+  }: {
+    href: string;
+    children: ReactNode;
+    className?: string;
+    onClick?: () => void;
+  }) => (
+    <a href={href} className={className} onClick={onClick}>
       {children}
     </a>
   ),
@@ -121,6 +140,29 @@ function renderPlan(effort: EffortFormValues = EFFORT_120) {
   });
 }
 
+/**
+ * Simule un retour sur /nutrition : nouveau `bfcacheId` et nouveau profil,
+ * sans clic (un clic hors du panneau fermerait l'info-bulle à lui seul).
+ */
+function NavigationHarness({
+  triggerRef,
+}: {
+  triggerRef: { current: (() => void) | null };
+}) {
+  const { updateProfile } = useUserSettings();
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    triggerRef.current = () => {
+      updateProfile({ ...PROFILE, weightKg: "80" });
+      navigation.bfcacheId = "vue-2";
+      setTick((tick) => tick + 1);
+    };
+  }, [triggerRef, updateProfile]);
+
+  return <NutritionPlanView />;
+}
+
 /** Pas de latitude (degrés) pour 0,1 km. */
 const STEP_DEG = (0.1 * 180) / (Math.PI * 6371);
 
@@ -143,6 +185,7 @@ describe("NutritionPlanView", () => {
   beforeEach(() => {
     window.localStorage.clear();
     water.override = null;
+    navigation.bfcacheId = "vue-1";
   });
 
   it("affiche le rappel, une tuile par produit, les totaux et la timeline", async () => {
@@ -441,5 +484,48 @@ describe("NutritionPlanView", () => {
     expect(rappel.getByText("Gel café · Gel")).toBeInTheDocument();
     expect(rappel.getByText("Produit A")).toBeInTheDocument();
     expect(rappel.getByText("Produit B")).toBeInTheDocument();
+  });
+
+  it("recrée la vue quand bfcacheId change : info-bulle refermée et valeurs à jour (exemple 10)", async () => {
+    store();
+    const triggerRef: { current: (() => void) | null } = { current: null };
+
+    renderWithProviders(<NavigationHarness triggerRef={triggerRef} />, {
+      activity: { sportId: "course-modere", effort: EFFORT_120 },
+    });
+
+    const button = await screen.findByRole("button", {
+      name: "Rappel de l'activité",
+    });
+    expect(screen.getByTestId("bmr")).toHaveTextContent(
+      String(
+        Math.round(
+          computeBmr({ sex: "male", age: 30, weightKg: 70, heightCm: 175 }),
+        ),
+      ),
+    );
+
+    await userEvent.setup().click(button);
+    expect(
+      screen.getByRole("dialog", { name: "Rappel" }),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      triggerRef.current?.();
+    });
+
+    expect(
+      screen.queryByRole("dialog", { name: "Rappel" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Rappel de l'activité" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByTestId("bmr")).toHaveTextContent(
+      String(
+        Math.round(
+          computeBmr({ sex: "male", age: 30, weightKg: 80, heightCm: 175 }),
+        ),
+      ),
+    );
   });
 });

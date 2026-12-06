@@ -13,13 +13,16 @@ import {
 } from "@/lib/intensity";
 import type { PacingPhases, PacingResult, PacingSplit } from "@/lib/pacingRun";
 
-/** Unités d'effort Munter par heure selon l'intensité (à calibrer). */
-export const SKIMO_ASCENT_UNITS_PER_HOUR: Record<IntensityId, number> = {
-  endurance: 4,
-  moderate: 5.5,
-  sustained: 6.5,
-  race: 8,
+/** Vitesse de montée selon l'intensité, en mètres de dénivelé par heure. */
+export const SKIMO_ASCENT_MH: Record<IntensityId, number> = {
+  endurance: 400,
+  moderate: 550,
+  sustained: 650,
+  race: 800,
 };
+
+/** 1 unité Munter = 1 km à plat ou 100 m de dénivelé. */
+const METERS_PER_MUNTER_UNIT = 100;
 
 /** Dénivelé minimal (m) pour confirmer un changement de phase (à calibrer). */
 export const SKIMO_PHASE_MIN_VERTICAL_M = 50;
@@ -31,7 +34,6 @@ export const SKIMO_TRANSITION_MIN = 8;
 export const SKIMO_TRANSITION_MET = 2.5;
 
 const METERS_PER_KM = 1000;
-const UNITS_PER_100M = 100;
 const SECONDS_PER_HOUR = 3600;
 const SECONDS_PER_MINUTE = 60;
 
@@ -148,12 +150,13 @@ function segmentDurationSec(
   lengthKm: number,
   riseM: number,
   isAscent: boolean,
-  ascentUnitsPerHour: number,
+  ascentMh: number,
   skiLevel: (typeof SKI_LEVELS)[number],
 ): number {
   if (isAscent) {
-    const units = lengthKm + Math.max(0, riseM) / UNITS_PER_100M;
-    return (units / ascentUnitsPerHour) * SECONDS_PER_HOUR;
+    const units = lengthKm + Math.max(0, riseM) / METERS_PER_MUNTER_UNIT;
+    const unitsPerHour = ascentMh / METERS_PER_MUNTER_UNIT;
+    return (units / unitsPerHour) * SECONDS_PER_HOUR;
   }
 
   const verticalHours = -riseM / skiLevel.descentVerticalMh;
@@ -183,7 +186,7 @@ export function computeSkimoPacing(
     throw new Error(`Niveau de ski inconnu : ${input.skiLevel}.`);
   }
 
-  const ascentUnitsPerHour = SKIMO_ASCENT_UNITS_PER_HOUR[level.id];
+  const ascentMh = SKIMO_ASCENT_MH[level.id];
 
   const series = track.segments.map((segment) => segment.eleM);
   const { extrema, initial } = track.hasElevation
@@ -208,7 +211,7 @@ export function computeSkimoPacing(
       segment.lengthKm,
       riseM,
       isAscent,
-      ascentUnitsPerHour,
+      ascentMh,
       skiLevel,
     );
 

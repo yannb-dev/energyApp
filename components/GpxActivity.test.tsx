@@ -5,10 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import GpxActivity from "@/components/GpxActivity";
 import type { AthleteSettings } from "@/lib/athleteStorage";
 import { findSport } from "@/lib/sports";
-import {
-  ActivityProbe,
-  renderWithProviders,
-} from "@/test/renderWithProviders";
+import { ActivityProbe, renderWithProviders } from "@/test/renderWithProviders";
 
 const RUN = findSport("course-modere")!;
 const TRAIL = findSport("trail-modere")!;
@@ -52,8 +49,9 @@ const FLAT_10_KM = gpxXml(101);
 const STEEP_40_KM = gpxXml(401, (index) => 100 + index * 45);
 
 /** Trace de ski : 2 km de montée puis 2 km de descente. */
-const SKI_HILL = gpxXml(41, (index) =>
-  100 + (index <= 20 ? index * 10 : (40 - index) * 10),
+const SKI_HILL = gpxXml(
+  41,
+  (index) => 100 + (index <= 20 ? index * 10 : (40 - index) * 10),
 );
 
 type RenderOptions = {
@@ -135,7 +133,9 @@ describe("GpxActivity — import et résumé", () => {
     const u = user();
 
     await upload(u, FLAT_10_KM);
-    expect(screen.getByRole("radio", { name: "Rythme modéré (70 %)" })).toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: "Rythme modéré (70 %)" }),
+    ).toBeChecked();
 
     await u.click(screen.getByRole("radio", { name: "Compétition (85 %)" }));
 
@@ -226,9 +226,7 @@ describe("GpxActivity — données requises", () => {
     await upload(u, FLAT_10_KM);
 
     expect(
-      screen.getByText(
-        "Vélo par défaut : 9 kg, position mains en bas.",
-      ),
+      screen.getByText("Vélo par défaut : 9 kg, position mains en bas."),
     ).toBeInTheDocument();
     expect(screen.getByTestId("gpx-summary")).toBeInTheDocument();
   });
@@ -245,9 +243,7 @@ describe("GpxActivity — données requises", () => {
 
     expect(screen.getByTestId("gpx-duration")).toHaveTextContent("17 min");
     expect(minutesText()).toBe("17");
-    expect(
-      screen.queryByText(/Vélo par défaut/),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Vélo par défaut/)).not.toBeInTheDocument();
   });
 });
 
@@ -358,7 +354,7 @@ describe("GpxActivity — ski de randonnée", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Intermédiaire" })).toBeChecked();
     expect(
-      screen.getByRole("radio", { name: "Rythme modéré (≈ 400 m/h)" }),
+      screen.getByRole("radio", { name: "Rythme modéré (≈ 550 m/h)" }),
     ).toBeInTheDocument();
 
     await upload(u, SKI_HILL);
@@ -368,6 +364,25 @@ describe("GpxActivity — ski de randonnée", () => {
       screen.queryByText("Renseigne ta VMA dans le bloc Paramètres."),
     ).not.toBeInTheDocument();
     expect(minutes()).not.toBeNull();
+  });
+
+  it("affiche la vitesse de montée de chaque intensité en ski, en m/h", () => {
+    renderGpx({ sport: SKI });
+
+    expect(
+      screen.getByRole("radio", {
+        name: "Endurance fondamentale (≈ 400 m/h)",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Rythme modéré (≈ 550 m/h)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Rythme soutenu (≈ 650 m/h)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Compétition (≈ 800 m/h)" }),
+    ).toBeInTheDocument();
   });
 
   it("passer à Expert réduit la durée sur une trace avec descente (exemple 14)", async () => {

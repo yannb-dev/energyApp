@@ -20,6 +20,7 @@ import { useActivity } from "@/components/providers/ActivityProvider";
 import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import { validateInputs } from "@/lib/energy";
 import { validateEffort } from "@/lib/effort";
+import { incrementViewPlan, isFeedbackDone } from "@/lib/engagementStorage";
 import { CAPS_HELP, CARB_DURATION_GUIDE } from "@/lib/helpTexts";
 import { findSport, supportsGpx } from "@/lib/sports";
 
@@ -49,9 +50,7 @@ function HomeForm() {
 
   const sport = findSport(activity.sportId);
   const gpxMode =
-    activity.inputMode === "gpx" &&
-    sport !== undefined &&
-    supportsGpx(sport);
+    activity.inputMode === "gpx" && sport !== undefined && supportsGpx(sport);
 
   const sex =
     profileValues.sex === "male" || profileValues.sex === "female"
@@ -78,7 +77,10 @@ function HomeForm() {
     const nutritionOk = await forms.submitAll();
 
     if (settingsOk && activityOk && nutritionOk && minutes !== null) {
-      router.push("/nutrition");
+      const count = incrementViewPlan();
+      router.push(
+        count === 3 && !isFeedbackDone() ? "/feedback" : "/nutrition",
+      );
     }
   }
 

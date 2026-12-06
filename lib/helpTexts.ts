@@ -102,11 +102,12 @@ export const PACING_METHOD_HELP =
   "vélo résout l'équilibre de puissance (PMA, masse, aérodynamisme, pente). Les temps de " +
   `passage sont cumulés kilomètre par kilomètre. ${DISCLAIMER}`;
 
-/** Aide du bloc « Intensité » en ski de randonnée : méthode Munter. */
+/** Aide du bloc « Intensité » en ski de randonnée : vitesse de montée et Munter. */
 export const SKIMO_INTENSITY_HELP =
-  "En ski de randonnée, l'intensité fixe la vitesse de montée en unités Munter par heure : " +
-  "1 km à plat ou 100 m de dénivelé valent une unité. Une intensité plus haute raccourcit " +
-  `la durée estimée de la montée. Estimation indicative. ${DISCLAIMER}`;
+  "En ski de randonnée, l'intensité fixe la vitesse de montée en mètres de dénivelé par " +
+  "heure. La méthode Munter convertit cette vitesse en unités d'effort : 1 km à plat ou " +
+  "100 m de dénivelé valent une unité. Une intensité plus haute raccourcit la durée estimée " +
+  `de la montée. Estimation indicative. ${DISCLAIMER}`;
 
 /** Aide du résumé du mode GPX en ski de randonnée : phases et transitions. */
 export const SKIMO_METHOD_HELP =

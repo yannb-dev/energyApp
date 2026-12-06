@@ -32,7 +32,7 @@ import {
   TERRAIN_TYPES,
 } from "@/lib/intensity";
 import { DEFAULT_BIKE_KG } from "@/lib/pacingBike";
-import { SKIMO_ASCENT_UNITS_PER_HOUR } from "@/lib/pacingSkimo";
+import { SKIMO_ASCENT_MH } from "@/lib/pacingSkimo";
 import type { Sport } from "@/lib/sports";
 
 const FIELD_LABEL = "mb-1 block text-sm font-medium text-ink";
@@ -227,9 +227,7 @@ export default function GpxActivity({
               />
               <label htmlFor={`gpx-intensite-${level.id}`} className={CHIP}>
                 {isSkimo
-                  ? `${level.label} (≈ ${
-                      SKIMO_ASCENT_UNITS_PER_HOUR[level.id] * 100
-                    } m/h)`
+                  ? `${level.label} (≈ ${SKIMO_ASCENT_MH[level.id]} m/h)`
                   : `${level.label} (${Math.round(level.ratio * 100)} %)`}
               </label>
             </div>

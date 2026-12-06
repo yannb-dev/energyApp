@@ -63,69 +63,6 @@ function setup(overrides: Partial<MultiProductInput> = {}) {
 }
 
 describe("NutritionTimeline", () => {
-  it("résume le produit unique et la boisson (exemple 1)", () => {
-    const { input, plan, timeline } = setup({ drink: DRINK });
-
-    render(
-      <NutritionTimeline
-        products={input.products}
-        plan={plan}
-        timeline={timeline}
-      />,
-    );
-
-    expect(screen.getByTestId("timeline-recap-solid")).toHaveTextContent(
-      "3 barres",
-    );
-    expect(screen.getByTestId("timeline-recap-drink")).toHaveTextContent(
-      "1200 ml",
-    );
-    expect(screen.getAllByTestId("timeline-solid")).toHaveLength(3);
-    expect(screen.getAllByTestId("timeline-drink")).toHaveLength(8);
-  });
-
-  it("donne un rappel par produit sélectionné (exemple 2)", () => {
-    const { input, plan, timeline } = setup({
-      products: [BARRE, GEL],
-      shares: [50, 50],
-    });
-
-    render(
-      <NutritionTimeline
-        products={input.products}
-        plan={plan}
-        timeline={timeline}
-      />,
-    );
-
-    const recaps = screen.getAllByTestId("timeline-recap-solid");
-    expect(recaps).toHaveLength(2);
-    expect(recaps[0]).toHaveTextContent("2 barres");
-    expect(recaps[1]).toHaveTextContent("2 gels");
-  });
-
-  it("nomme le produit « pâte de fruit »", () => {
-    const pate: Product = {
-      ...GEL,
-      id: "pate",
-      name: "Pâte pomme",
-      type: "Pate",
-    };
-    const { input, plan, timeline } = setup({ products: [pate] });
-
-    render(
-      <NutritionTimeline
-        products={input.products}
-        plan={plan}
-        timeline={timeline}
-      />,
-    );
-
-    expect(screen.getByTestId("timeline-recap-solid")).toHaveTextContent(
-      "5 pâtes de fruit",
-    );
-  });
-
   it("place chaque prise à sa minute sur un axe de 240 px (exemple 1)", () => {
     const { input, plan, timeline } = setup({ drink: DRINK });
 

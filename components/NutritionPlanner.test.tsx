@@ -206,7 +206,7 @@ describe("NutritionPlanner", () => {
     ).not.toBeChecked();
 
     expect(
-      screen.getByRole("button", { name: "Voir mes résultats" }),
+      screen.getByRole("button", { name: "Voir mon plan" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Réinitialiser la nutrition" }),
@@ -435,9 +435,7 @@ describe("NutritionPlanner", () => {
 
     expect(push).not.toHaveBeenCalled();
 
-    await u.click(
-      screen.getByRole("button", { name: "Voir mes résultats" }),
-    );
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(push).toHaveBeenCalledWith("/nutrition");
   });
@@ -447,9 +445,7 @@ describe("NutritionPlanner", () => {
     const u = userEvent.setup();
 
     await addProduct(u, { name: "Barre endurance", type: "Barre" });
-    await u.click(
-      screen.getByRole("button", { name: "Voir mes résultats" }),
-    );
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(push).toHaveBeenCalledWith("/nutrition");
   });
@@ -459,9 +455,7 @@ describe("NutritionPlanner", () => {
     const u = userEvent.setup();
 
     await addProduct(u, { name: "Barre endurance", type: "Barre" });
-    await u.click(
-      screen.getByRole("button", { name: "Voir mes résultats" }),
-    );
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Renseigne la durée dans le bloc Activité.",
@@ -474,7 +468,7 @@ describe("NutritionPlanner", () => {
 
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: "Voir mes résultats" }));
+      .click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(screen.getByText("La marque est obligatoire.")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -500,7 +494,9 @@ describe("NutritionPlanner", () => {
 
     await u.click(screen.getByRole("button", { name: "Modifier la boisson" }));
 
-    expect(screen.getByLabelText("Concentration préconisée (g/L)")).toHaveValue(40);
+    expect(screen.getByLabelText("Concentration préconisée (g/L)")).toHaveValue(
+      40,
+    );
   });
 
   it("place le curseur de dilution après le sel et applique le coefficient (exemples 4 et 5)", async () => {
@@ -521,7 +517,10 @@ describe("NutritionPlanner", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(dilution).toHaveValue("3");
-    expect(dilution).toHaveAttribute("aria-valuetext", "Concentration préconisée");
+    expect(dilution).toHaveAttribute(
+      "aria-valuetext",
+      "Concentration préconisée",
+    );
 
     fireEvent.change(dilution, { target: { value: "1" } });
 
@@ -551,10 +550,9 @@ describe("NutritionPlanner", () => {
     const u = userEvent.setup();
 
     await fillDrink(u);
-    fireEvent.change(
-      screen.getByLabelText("Concentration de la boisson"),
-      { target: { value: "1" } },
-    );
+    fireEvent.change(screen.getByLabelText("Concentration de la boisson"), {
+      target: { value: "1" },
+    });
     await u.click(screen.getByRole("button", { name: "Valider la boisson" }));
 
     expect(screen.getByTestId("drink-summary-details")).toHaveTextContent(
@@ -656,9 +654,7 @@ describe("NutritionPlanner", () => {
     expect(screen.getByLabelText("Marque")).toHaveValue("");
 
     await addProduct(u, { name: "Barre endurance", type: "Barre" });
-    await u.click(
-      screen.getByRole("button", { name: "Voir mes résultats" }),
-    );
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(push).toHaveBeenCalledWith("/nutrition");
   });

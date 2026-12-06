@@ -110,6 +110,7 @@ describe("helpTexts", () => {
       expect(text).toContain("Information générale, pas un conseil médical.");
     }
     expect(SKIMO_INTENSITY_HELP).toContain("Munter");
+    expect(SKIMO_INTENSITY_HELP).toContain("mètres de dénivelé par heure");
     expect(SKIMO_METHOD_HELP).toContain("Munter");
   });
 });

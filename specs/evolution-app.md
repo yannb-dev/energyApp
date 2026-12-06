@@ -170,11 +170,66 @@ Question fixe : [
 > - Problème gastrique : ajouter un message de prudence (consulter un professionnel si récurrent) pour rester hors du champ santé.
 > - L'ajustement est propre à l'utilisateur et doit rester réversible.
 
-### 10. Ajouter une page "After-Activity" qui apport un plan pour la reconstruction des réserves glucidiques, hydriques et des apports en protéines.
+### 10. Ajouter une page "After-Activity" qui apporte un plan pour la reconstruction des réserves glucidiques, hydriques et des apports en protéines.
 
 ### 11. Effectuer un nettoyage pour supprimer le code mort.
 
-### 12. Incrémentation via un lien d'un formulaire sur l'expérience utilisateur
+### 12. Incrémentation d'une récupération d'email et d'un formulaire sur l'expérience utilisateur.
+
+Ajout d'un item "countViewPlan" dans le localStorage pour analyser la navigation utilisateur
+
+> - Au 6ème click sur le <button>Voir mon plan</button> _countViewPlan_ = ++1 et if (_countViewPlan_ = 6) **redirect vers /feedback pour une série de question afin d'avoir un retour constructif de l'expérience utilisateur**
+
+<p>A quelle fréquence utilises tu l'application ?</p>
+<p>Une application mobile serait elle plus pertinante ?</p>
+<p>Souhaites tu sauvegarder tes plans ?</p>
+
+Récupération facultative de l'email, intégrée au formulaire de feedback (SPEC-12.1)
+
+> - La popup affichée après un clic sur <button>Modifier mes données</button> est remplacée par un champ email facultatif dans le formulaire `/feedback` : un seul geste et un seul envoi.
+> - L'email est transmis par email via une API ROUTER _RESEND_ vers une adresse professionnelle, sans stockage en BDD.
+
+<p>Suivre l'application (facultatif)</p>
+<p>Si tu souhaites suivre les mises à jour, les évolutions et être le premier à tester l'application mobile Android gratuitement, ajoute ton adresse email.</p>
+<input>Adresse email</input> + case de consentement, exigée seulement si un email est saisi. Possibilité d'envoyer le feedback sans email.
+
+### 12.2 Correction
+
+_Question du formulaire à modifier_
+
+legend="La prise en main de l'application est :"
+option="Simple, je saisie facilement mes données" / "Complexe au début" / "Incompréhensible, trop de données"
+
+legend="Souhaites tu saisir plusieurs boissons"
+option="Oui, je change souvent" / "Oui, et je veux inclure plusieurs boissons dans le plan" / "Non"
+
+legend="Le plafond des glucides est il pertinant ?"
+option="Oui, je peux gérer manuellement" / "Non, je préfère une valeur automatique en fonction de l'effort"
+
+legend="La gestion des produits solides (ajout, suppression, ordre) est :"
+option="Simple et lisible" / "Manque de lisibilité" / "Trop de bouton"
+
+legend="Souhaites tu une timeline inclus dans un profil altimétrique quand une trace GPX est importé ? (similaire au profil sur les dossards de trail avec info ravitaillement)"
+option="Oui" / "Non"
+
+legend="Souhaites tu avoir une page de conseil pour l'après effort ?"
+option="Oui, en fonction de mon effort réalisé" / "Oui, des valeurs par défaut" / "Non"
+
+legend="Souhaites tu voir cet outil sur les store mobile ?"
+option="Oui, la même chose" / "Oui, sur Android/IOS avec une sauvegarde des plans déjà éxécutés" / "Non"
+
+legend="Sur une application mobile après édition d'un plan, souhaites tu pouvoir déclencher des alertes de temps (hydratation - alimentation) ?"
+option="Oui, via des notifications reçu sur ma montre ou mon compteur" / "Oui, via des POIs dans une trace GPX" / "Oui, via une alerte sonore depuis mon smartphone" / "Non"
+
+legend="Un scanner pour ajouter tes produits serait il un plus ?"
+option="Oui" / "Non"
+
+legend="Quelle fonctionnalité souhaites tu voir apparaitre sur ce type d'application ? Souhaites tu laisser un commentaire ?"
+textarea=""
+
+_Bug identifé_
+
+Les résultats ne sont pas modifié (coût de l'effort, Métabolisme de base, Dépense journalière) après une modification <button>Modifier mes données</button> il manque un rechargement d'état, la modification apparait avec une manipulation **affichage/masquage d'un infotools**
 
 ### 13. Incrémentation de la timeline sur le profil altimétrique, modification direct sur profil des temps de prises par l'utilisateur.
 
