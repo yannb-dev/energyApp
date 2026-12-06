@@ -300,7 +300,7 @@ describe("HomeContent", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("le sixième « Voir mes résultats » valide mène au feedback (exemple 6)", async () => {
+  it("le troisième « Voir mon plan » valide mène au feedback (exemple 6)", async () => {
     storeProfile();
     renderWithProviders(<HomeContent />);
     const u = userEvent.setup();
@@ -310,16 +310,16 @@ describe("HomeContent", () => {
     await u.type(screen.getByLabelText("Allure (min/km)"), "5:00");
     await fillProduct(u);
 
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < 2; index += 1) {
       await u.click(showPlanButton());
     }
-    expect(navigation.push).toHaveBeenCalledTimes(5);
+    expect(navigation.push).toHaveBeenCalledTimes(2);
     expect(navigation.push).toHaveBeenLastCalledWith("/nutrition");
 
     await u.click(showPlanButton());
 
     expect(navigation.push).toHaveBeenLastCalledWith("/feedback");
-    expect(storedEngagement().countViewPlan).toBe(6);
+    expect(storedEngagement().countViewPlan).toBe(3);
   });
 
   it("un « Voir mes résultats » invalide n'incrémente pas le compteur (exemple 7)", async () => {
@@ -332,12 +332,12 @@ describe("HomeContent", () => {
     expect(storedEngagement().countViewPlan).toBeUndefined();
   });
 
-  it("sixième affichage après feedback : reste sur le plan (exemple 8)", async () => {
+  it("troisième affichage après feedback : reste sur le plan (exemple 8)", async () => {
     storeProfile();
     window.localStorage.setItem(
       ENGAGEMENT_STORAGE_KEY,
       JSON.stringify({
-        countViewPlan: 5,
+        countViewPlan: 2,
         feedbackDone: true,
       }),
     );

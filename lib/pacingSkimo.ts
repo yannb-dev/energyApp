@@ -15,10 +15,10 @@ import type { PacingPhases, PacingResult, PacingSplit } from "@/lib/pacingRun";
 
 /** Unités d'effort Munter par heure selon l'intensité (à calibrer). */
 export const SKIMO_ASCENT_UNITS_PER_HOUR: Record<IntensityId, number> = {
-  endurance: 4,
-  moderate: 5.5,
-  sustained: 6.5,
-  race: 8,
+  endurance: 3.5,
+  moderate: 4,
+  sustained: 5,
+  race: 6.5,
 };
 
 /** Dénivelé minimal (m) pour confirmer un changement de phase (à calibrer). */

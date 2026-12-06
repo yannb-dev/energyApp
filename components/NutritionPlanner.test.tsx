@@ -445,7 +445,7 @@ describe("NutritionPlanner", () => {
     const u = userEvent.setup();
 
     await addProduct(u, { name: "Barre endurance", type: "Barre" });
-    await u.click(screen.getByRole("button", { name: "Voir mes résultats" }));
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(push).toHaveBeenCalledWith("/nutrition");
   });
@@ -455,7 +455,7 @@ describe("NutritionPlanner", () => {
     const u = userEvent.setup();
 
     await addProduct(u, { name: "Barre endurance", type: "Barre" });
-    await u.click(screen.getByRole("button", { name: "Voir mes résultats" }));
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Renseigne la durée dans le bloc Activité.",
@@ -468,7 +468,7 @@ describe("NutritionPlanner", () => {
 
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: "Voir mes résultats" }));
+      .click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(screen.getByText("La marque est obligatoire.")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -654,7 +654,7 @@ describe("NutritionPlanner", () => {
     expect(screen.getByLabelText("Marque")).toHaveValue("");
 
     await addProduct(u, { name: "Barre endurance", type: "Barre" });
-    await u.click(screen.getByRole("button", { name: "Voir mes résultats" }));
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
 
     expect(push).toHaveBeenCalledWith("/nutrition");
   });

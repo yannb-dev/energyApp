@@ -354,7 +354,7 @@ describe("GpxActivity — ski de randonnée", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Intermédiaire" })).toBeChecked();
     expect(
-      screen.getByRole("radio", { name: "Rythme modéré (≈ 550 m/h)" }),
+      screen.getByRole("radio", { name: "Rythme modéré (≈ 400 m/h)" }),
     ).toBeInTheDocument();
 
     await upload(u, SKI_HILL);
