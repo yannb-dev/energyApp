@@ -3,9 +3,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { sendContact } from "@/lib/contactClient";
 
 const PAYLOAD = {
-  frequency: "sometimes",
-  mobile: "no-opinion",
-  savePlans: "yes",
+  usability: "simple",
+  multipleDrinks: "no",
+  carbCap: "manual",
+  solidProducts: "clear",
+  gpxTimeline: "yes",
+  afterEffort: "from-effort",
+  mobileStore: "same",
+  alerts: "watch",
+  scanner: "yes",
   comment: "",
   email: "",
   consent: false,

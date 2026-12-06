@@ -1,10 +1,10 @@
 import { getEnv } from "@/lib/env";
 import {
+  COMMENT_LABEL,
   contactRequestSchema,
-  FREQUENCY_LABELS,
-  MOBILE_LABELS,
-  SAVE_PLANS_LABELS,
+  FEEDBACK_QUESTIONS,
   type ContactRequest,
+  type FeedbackOption,
 } from "@/lib/schemas/contact";
 
 /** Endpoint REST de Resend : appel direct par `fetch`, sans SDK. */
@@ -20,35 +20,44 @@ type EmailMessage = {
   text: string;
 };
 
+/** Libellé de la réponse choisie, ou la valeur brute si elle est inconnue. */
+function answerLabel(
+  options: readonly FeedbackOption[],
+  value: string,
+): string {
+  const match = options.find((option) => option.value === value);
+  return match ? match.label : value;
+}
+
+/** Sections du corps : une par question, dans l'ordre du formulaire. */
+function feedbackSections(request: ContactRequest): string[] {
+  return FEEDBACK_QUESTIONS.map(
+    (question) =>
+      `${question.legend}\n${answerLabel(question.options, request[question.key])}`,
+  );
+}
+
 /** Corps de l'email : feedback, avec une inscription facultative. */
 function buildEmail(request: ContactRequest, to: string): EmailMessage {
-  const lines = [
+  const sections = [
     "Nouveau retour utilisateur.",
-    "",
-    "À quelle fréquence utilises-tu l'application ?",
-    FREQUENCY_LABELS[request.frequency],
-    "",
-    "Une application mobile serait-elle plus pertinente ?",
-    MOBILE_LABELS[request.mobile],
-    "",
-    "Souhaites-tu sauvegarder tes plans ?",
-    SAVE_PLANS_LABELS[request.savePlans],
+    ...feedbackSections(request),
   ];
 
   const comment = request.comment?.trim();
   if (comment) {
-    lines.push("", "Un commentaire ?", comment);
+    sections.push(`${COMMENT_LABEL}\n${comment}`);
   }
 
   const email = request.email;
   if (email) {
-    lines.push("", `Adresse email : ${email}`, "Consentement : oui");
+    sections.push(`Adresse email : ${email}\nConsentement : oui`);
     return {
       from: FROM,
       to,
       subject: "Nouveau retour utilisateur + inscription",
       reply_to: email,
-      text: lines.join("\n"),
+      text: sections.join("\n\n"),
     };
   }
 
@@ -56,7 +65,7 @@ function buildEmail(request: ContactRequest, to: string): EmailMessage {
     from: FROM,
     to,
     subject: "Nouveau retour utilisateur",
-    text: lines.join("\n"),
+    text: sections.join("\n\n"),
   };
 }
 

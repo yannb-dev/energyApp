@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import InfoTooltip from "@/components/InfoTooltip";
 import NutritionTimeline from "@/components/NutritionTimeline";
@@ -160,6 +161,15 @@ function buildPlanState(
 }
 
 export default function NutritionPlanView() {
+  // Avec `cacheComponents`, Next masque la page au lieu de la démonter : cette
+  // clé recrée le contenu à chaque navigation, comme le recommande le guide
+  // « Preserving UI state » (`useRouter().bfcacheId`).
+  const { bfcacheId } = useRouter();
+  return <NutritionPlanContent key={bfcacheId} />;
+}
+
+/** Contenu de la vue, recréé à chaque navigation vers `/nutrition`. */
+function NutritionPlanContent() {
   const { status, nutrition, profile } = useUserSettings();
   const { activity, minutes: activityMinutes } = useActivity();
   const state = useMemo<PlanState | null>(

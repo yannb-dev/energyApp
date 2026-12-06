@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import NutritionPage from "@/app/nutrition/page";
 import { renderWithProviders } from "@/test/renderWithProviders";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ bfcacheId: "page-nutrition" }),
+}));
+
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>

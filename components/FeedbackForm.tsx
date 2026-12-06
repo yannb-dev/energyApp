@@ -15,14 +15,11 @@ import {
 import { sendContact } from "@/lib/contactClient";
 import { markFeedbackDone } from "@/lib/engagementStorage";
 import {
+  COMMENT_LABEL,
   COMMENT_MAX_LENGTH,
+  FEEDBACK_QUESTIONS,
   feedbackFormSchema,
-  FREQUENCY_ANSWERS,
-  FREQUENCY_LABELS,
-  MOBILE_ANSWERS,
-  MOBILE_LABELS,
-  SAVE_PLANS_ANSWERS,
-  SAVE_PLANS_LABELS,
+  type FeedbackAnswers,
   type FeedbackFormValues,
 } from "@/lib/schemas/contact";
 
@@ -36,7 +33,7 @@ type RadioOption = { value: string; label: string };
 type RadioGroupProps = {
   id: string;
   legend: string;
-  options: RadioOption[];
+  options: readonly RadioOption[];
   registration: UseFormRegisterReturn;
   error?: string;
 };
@@ -57,13 +54,13 @@ function RadioGroup({
           <label
             key={option.value}
             htmlFor={`${id}-${option.value}`}
-            className="flex items-center gap-2 text-sm text-ink"
+            className="flex items-start gap-2 text-sm text-ink"
           >
             <input
               id={`${id}-${option.value}`}
               type="radio"
               value={option.value}
-              className="h-4 w-4 shrink-0 accent-accent"
+              className="mt-1 h-4 w-4 shrink-0 accent-accent"
               {...registration}
             />
             <span>{option.label}</span>
@@ -75,7 +72,7 @@ function RadioGroup({
   );
 }
 
-/** Retour d'expérience en trois questions, proposé au sixième plan. */
+/** Retour d'expérience en neuf questions, proposé au sixième plan. */
 export default function FeedbackForm() {
   const formId = useId();
   const [status, setStatus] = useState<SendStatus>("idle");
@@ -91,10 +88,14 @@ export default function FeedbackForm() {
 
   async function onSubmit(values: FeedbackFormValues) {
     setStatus("sending");
+    const answers = Object.fromEntries(
+      FEEDBACK_QUESTIONS.map((question) => [
+        question.key,
+        values[question.key],
+      ]),
+    ) as FeedbackAnswers;
     const sent = await sendContact({
-      frequency: values.frequency,
-      mobile: values.mobile,
-      savePlans: values.savePlans,
+      ...answers,
       comment: values.comment,
       email: values.email,
       consent: values.consent,
@@ -140,42 +141,20 @@ export default function FeedbackForm() {
         onSubmit={(event) => void handleSubmit(onSubmit)(event)}
         className="mt-4 space-y-5"
       >
-        <RadioGroup
-          id={`${formId}-frequency`}
-          legend="À quelle fréquence utilises-tu l'application ?"
-          options={FREQUENCY_ANSWERS.map((value) => ({
-            value,
-            label: FREQUENCY_LABELS[value],
-          }))}
-          registration={register("frequency")}
-          error={errors.frequency?.message}
-        />
-
-        <RadioGroup
-          id={`${formId}-mobile`}
-          legend="Une application mobile serait-elle plus pertinente ?"
-          options={MOBILE_ANSWERS.map((value) => ({
-            value,
-            label: MOBILE_LABELS[value],
-          }))}
-          registration={register("mobile")}
-          error={errors.mobile?.message}
-        />
-
-        <RadioGroup
-          id={`${formId}-save-plans`}
-          legend="Souhaites-tu sauvegarder tes plans ?"
-          options={SAVE_PLANS_ANSWERS.map((value) => ({
-            value,
-            label: SAVE_PLANS_LABELS[value],
-          }))}
-          registration={register("savePlans")}
-          error={errors.savePlans?.message}
-        />
+        {FEEDBACK_QUESTIONS.map((question) => (
+          <RadioGroup
+            key={question.key}
+            id={`${formId}-${question.key}`}
+            legend={question.legend}
+            options={question.options}
+            registration={register(question.key)}
+            error={errors[question.key]?.message}
+          />
+        ))}
 
         <div>
           <label htmlFor={`${formId}-comment`} className={FIELD_LABEL}>
-            Un commentaire ?
+            {COMMENT_LABEL}
           </label>
           <textarea
             id={`${formId}-comment`}

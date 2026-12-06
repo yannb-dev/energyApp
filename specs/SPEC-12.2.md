@@ -125,7 +125,6 @@ Remettre la base au vert, ou accepter de partir d'une base rouge. Relevé avant 
 
 - `npx tsc --noEmit` : 5 erreurs (exports introuvables de `react-hook-form` et `vitest/config`). Une installation incomplète est possible : essayer `npm ci`.
 - `npm run test:run` : 28 échecs sur 626, dans `GpxActivity`, `HomeContent`, `NutritionPlanner`, `NutritionTimeline`, `gpxPacing` et `pacingSkimo`.
-- `components/HomeContent.tsx` redirige vers `/feedback` au **3e** plan, Valeur de test oubliée ou nouveau seuil : à trancher.
 
 ### Partie B — Agent (TDD strict, dans cet ordre)
 
