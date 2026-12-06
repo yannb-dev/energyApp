@@ -354,7 +354,7 @@ describe("GpxActivity — ski de randonnée", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Intermédiaire" })).toBeChecked();
     expect(
-      screen.getByRole("radio", { name: "Rythme modéré (≈ 400 m/h)" }),
+      screen.getByRole("radio", { name: "Rythme modéré (≈ 550 m/h)" }),
     ).toBeInTheDocument();
 
     await upload(u, SKI_HILL);
@@ -364,6 +364,25 @@ describe("GpxActivity — ski de randonnée", () => {
       screen.queryByText("Renseigne ta VMA dans le bloc Paramètres."),
     ).not.toBeInTheDocument();
     expect(minutes()).not.toBeNull();
+  });
+
+  it("affiche la vitesse de montée de chaque intensité en ski, en m/h", () => {
+    renderGpx({ sport: SKI });
+
+    expect(
+      screen.getByRole("radio", {
+        name: "Endurance fondamentale (≈ 400 m/h)",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Rythme modéré (≈ 550 m/h)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Rythme soutenu (≈ 650 m/h)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Compétition (≈ 800 m/h)" }),
+    ).toBeInTheDocument();
   });
 
   it("passer à Expert réduit la durée sur une trace avec descente (exemple 14)", async () => {

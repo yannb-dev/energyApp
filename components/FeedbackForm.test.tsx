@@ -23,28 +23,28 @@ const CONSENT = /J'accepte que mon adresse email/;
 
 /** Les neuf légendes, dans l'ordre d'affichage. */
 const LEGENDS = [
-  "La prise en main de l'application est :",
-  "Souhaites-tu saisir plusieurs boissons ?",
-  "Le plafond des glucides est-il pertinent ?",
-  "La gestion des produits solides (ajout, suppression, ordre) est :",
-  "Souhaites-tu une timeline incluse dans le profil altimétrique quand une trace GPX est importée (comme sur les dossards de trail, avec les ravitaillements) ?",
-  "Souhaites-tu une page de conseils pour l'après-effort ?",
-  "Souhaites-tu voir cet outil sur les stores mobiles ?",
-  "Sur une application mobile, après l'édition d'un plan, souhaites-tu pouvoir déclencher des alertes de temps (hydratation, alimentation) ?",
-  "Un scanner pour ajouter tes produits serait-il un plus ?",
+  "=> La prise en main de l'application est :",
+  "=> Souhaites-tu saisir plusieurs boissons ?",
+  "=> Le plafond des glucides est-il pertinent ?",
+  "=> La gestion des produits solides (ajout, suppression, ordre) est :",
+  "=> Souhaites-tu une timeline incluse dans le profil altimétrique quand une trace GPX est importée (comme sur les dossards de trail, avec les ravitaillements) ?",
+  "=> Souhaites-tu une page de conseils pour l'après-effort ?",
+  "=> Souhaites-tu voir cet outil sur les stores mobiles ?",
+  "=> Sur une application mobile, après l'édition d'un plan, souhaites-tu pouvoir déclencher des alertes de temps (hydratation, alimentation) ?",
+  "=> Un scanner pour ajouter tes produits serait-il un plus ?",
 ] as const;
 
 /** Choix cliqué dans chaque question, avec la valeur attendue à l'envoi. */
 const CHOICES = [
-  ["La prise en main de l'application est :", "Simple, je saisis facilement mes données", "simple"],
-  ["Souhaites-tu saisir plusieurs boissons ?", "Oui, je change souvent", "often-change"],
-  ["Le plafond des glucides est-il pertinent ?", "Oui, je peux le gérer manuellement", "manual"],
-  ["La gestion des produits solides (ajout, suppression, ordre) est :", "Simple et lisible", "clear"],
-  ["Souhaites-tu une timeline incluse dans le profil altimétrique quand une trace GPX est importée (comme sur les dossards de trail, avec les ravitaillements) ?", "Oui", "yes"],
-  ["Souhaites-tu une page de conseils pour l'après-effort ?", "Oui, avec des valeurs par défaut", "default-values"],
-  ["Souhaites-tu voir cet outil sur les stores mobiles ?", "Oui, la même chose", "same"],
-  ["Sur une application mobile, après l'édition d'un plan, souhaites-tu pouvoir déclencher des alertes de temps (hydratation, alimentation) ?", "Oui, via des POI dans une trace GPX", "gpx-poi"],
-  ["Un scanner pour ajouter tes produits serait-il un plus ?", "Oui", "yes"],
+  ["=> La prise en main de l'application est :", "Simple, je saisis facilement mes données", "simple"],
+  ["=> Souhaites-tu saisir plusieurs boissons ?", "Oui, je change souvent", "often-change"],
+  ["=> Le plafond des glucides est-il pertinent ?", "Oui, je peux le gérer manuellement", "manual"],
+  ["=> La gestion des produits solides (ajout, suppression, ordre) est :", "Simple et lisible", "clear"],
+  ["=> Souhaites-tu une timeline incluse dans le profil altimétrique quand une trace GPX est importée (comme sur les dossards de trail, avec les ravitaillements) ?", "Oui", "yes"],
+  ["=> Souhaites-tu une page de conseils pour l'après-effort ?", "Oui, avec des valeurs par défaut", "default-values"],
+  ["=> Souhaites-tu voir cet outil sur les stores mobiles ?", "Oui, la même chose", "same"],
+  ["=> Sur une application mobile, après l'édition d'un plan, souhaites-tu pouvoir déclencher des alertes de temps (hydratation, alimentation) ?", "Oui, via des POI dans une trace GPX", "gpx-poi"],
+  ["=> Un scanner pour ajouter tes produits serait-il un plus ?", "Oui", "yes"],
 ] as const;
 
 function storedEngagement(): Record<string, unknown> {

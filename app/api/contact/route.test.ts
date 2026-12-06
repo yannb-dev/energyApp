@@ -50,7 +50,7 @@ const EXPECTED_ANSWERS: readonly (readonly [string, string])[] = [
     "=> Sur une application mobile, après l'édition d'un plan, souhaites-tu pouvoir déclencher des alertes de temps (hydratation, alimentation) ?",
     "Oui, via des POI dans une trace GPX",
   ],
-  ["=>Un scanner pour ajouter tes produits serait-il un plus ?", "Non"],
+  ["=> Un scanner pour ajouter tes produits serait-il un plus ?", "Non"],
 ];
 
 function contactRequest(body: unknown): Request {
@@ -130,7 +130,7 @@ describe("POST /api/contact", () => {
 
     const text = String(sentBody(fetchMock).text);
     expect(text).toContain(
-      "=> Quelle fonctionnalité souhaites-tu voir apparaître sur ce type d'application ? Souhaites-tu laisser un commentaire ?\nPlus de recettes.",
+      "Quelle fonctionnalité souhaites-tu voir apparaître sur ce type d'application ? Souhaites-tu laisser un commentaire ?\nPlus de recettes.",
     );
   });
 

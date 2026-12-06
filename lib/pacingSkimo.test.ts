@@ -4,7 +4,7 @@ import type { Track, TrackKm, TrackSegment } from "@/lib/gpx";
 import type { IntensityId, SkiLevelId } from "@/lib/intensity";
 import {
   computeSkimoPacing,
-  SKIMO_ASCENT_UNITS_PER_HOUR,
+  SKIMO_ASCENT_MH,
   skimoAverageMet,
   SKIMO_PHASE_MIN_VERTICAL_M,
   SKIMO_TRANSITION_MET,
@@ -78,12 +78,12 @@ function trackFromGrades(grades: number[], hasElevation = true): Track {
 }
 
 describe("constantes du modèle ski", () => {
-  it("exporte les valeurs de référence (SPEC-09)", () => {
-    expect(SKIMO_ASCENT_UNITS_PER_HOUR).toEqual({
-      endurance: 3.5,
-      moderate: 4,
-      sustained: 5,
-      race: 6.5,
+  it("exporte les vitesses de montée de référence, en m/h (SPEC-09)", () => {
+    expect(SKIMO_ASCENT_MH).toEqual({
+      endurance: 400,
+      moderate: 550,
+      sustained: 650,
+      race: 800,
     });
     expect(SKIMO_PHASE_MIN_VERTICAL_M).toBe(50);
     expect(SKIMO_TRANSITION_MIN).toBe(8);
@@ -92,7 +92,7 @@ describe("constantes du modèle ski", () => {
 });
 
 describe("computeSkimoPacing", () => {
-  it("plat de 4 km en rythme modéré : 60 min, aucune descente ni transition (exemple 1)", () => {
+  it("plat de 4 km en rythme modéré : 44 min, aucune descente ni transition (exemple 1)", () => {
     const track = trackFromGrades(repeat([0], 40));
 
     const result = computeSkimoPacing(track, {
@@ -100,12 +100,12 @@ describe("computeSkimoPacing", () => {
       skiLevel: "intermediate",
     });
 
-    expect(result.minutes).toBe(60);
+    expect(result.minutes).toBe(44);
     expect(result.phases?.transitions).toBe(0);
     expect(result.phases?.descentSec).toBe(0);
   });
 
-  it("rampe de 1 km à +40 % en rythme modéré : 75 min (exemple 2)", () => {
+  it("rampe de 1 km à +40 % en rythme modéré : 55 min (exemple 2)", () => {
     const track = trackFromGrades(repeat([40], 10));
 
     const result = computeSkimoPacing(track, {
@@ -113,26 +113,26 @@ describe("computeSkimoPacing", () => {
       skiLevel: "intermediate",
     });
 
-    expect(result.minutes).toBe(75);
-    expect(result.totalSec).toBeCloseTo(4500, 6);
+    expect(result.minutes).toBe(55);
+    expect(result.totalSec).toBeCloseTo(3272.727, 2);
   });
 
-  it("même rampe en endurance : 86 min (exemple 2)", () => {
+  it("même rampe en endurance : 75 min (exemple 2)", () => {
     const track = trackFromGrades(repeat([40], 10));
 
     expect(
       computeSkimoPacing(track, { intensity: "endurance", skiLevel: "intermediate" })
         .minutes,
-    ).toBe(86);
+    ).toBe(75);
   });
 
-  it("même rampe en compétition : 46 min (exemple 2)", () => {
+  it("même rampe en compétition : 38 min (exemple 2)", () => {
     const track = trackFromGrades(repeat([40], 10));
 
     expect(
       computeSkimoPacing(track, { intensity: "race", skiLevel: "intermediate" })
         .minutes,
-    ).toBe(46);
+    ).toBe(38);
   });
 
   it("descente de 2,5 km à −40 % : 30 min en intermédiaire (exemple 3)", () => {
@@ -172,7 +172,7 @@ describe("computeSkimoPacing", () => {
     expect(result.phases?.descentSec).toBeCloseTo(1000, 6);
   });
 
-  it("aller-retour : montée 4500 s, transition 480 s, descente 720 s, 95 min (exemple 5)", () => {
+  it("aller-retour : montée 3272,7 s, transition 480 s, descente 720 s, 75 min (exemple 5)", () => {
     const track = trackFromGrades([...repeat([40], 10), ...repeat([-40], 10)]);
 
     const result = computeSkimoPacing(track, {
@@ -180,11 +180,11 @@ describe("computeSkimoPacing", () => {
       skiLevel: "intermediate",
     });
 
-    expect(result.phases?.ascentSec).toBeCloseTo(4500, 6);
+    expect(result.phases?.ascentSec).toBeCloseTo(3272.727, 2);
     expect(result.phases?.transitionSec).toBeCloseTo(480, 6);
     expect(result.phases?.descentSec).toBeCloseTo(720, 6);
     expect(result.phases?.transitions).toBe(1);
-    expect(result.minutes).toBe(95);
+    expect(result.minutes).toBe(75);
   });
 
   it("bosses de ± 20 m : aucune direction confirmée, pas de descente (exemple 6)", () => {
@@ -199,7 +199,7 @@ describe("computeSkimoPacing", () => {
     expect(result.phases?.descentSec).toBe(0);
   });
 
-  it("sans altitude : 4 km à plat font 60 min, aucune descente (exemple 7)", () => {
+  it("sans altitude : 4 km à plat font 44 min, aucune descente (exemple 7)", () => {
     const track = trackFromGrades(repeat([0], 40), false);
 
     const result = computeSkimoPacing(track, {
@@ -207,7 +207,7 @@ describe("computeSkimoPacing", () => {
       skiLevel: "intermediate",
     });
 
-    expect(result.minutes).toBe(60);
+    expect(result.minutes).toBe(44);
     expect(result.phases?.descentSec).toBe(0);
     expect(result.phases?.transitions).toBe(0);
   });

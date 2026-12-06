@@ -25,9 +25,9 @@ const FLAT_XML = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creat
     `<trkpt lat="${(45 + index * STEP_DEG).toFixed(9)}" lon="6"><ele>100</ele></trkpt>`,
 ).join("")}</trkseg></trk></gpx>`;
 
-/** Fichier GPX de 21 km à +40 % : plus de 24 h en ski, sans lenteur de construction. */
+/** Fichier GPX de 30 km à +40 % : plus de 24 h en ski, sans lenteur de construction. */
 const LONG_STEEP_XML = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="test"><trk><trkseg>${Array.from(
-  { length: 211 },
+  { length: 301 },
   (_, index) =>
     `<trkpt lat="${(45 + index * STEP_DEG).toFixed(9)}" lon="6"><ele>${100 + index * 40}</ele></trkpt>`,
 ).join("")}</trkseg></trk></gpx>`;
