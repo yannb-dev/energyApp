@@ -116,6 +116,7 @@ const SETTINGS: NutritionSettings = {
   drinkCarbsPer100: "",
   drinkSaltPer100: "",
   drinkDilution: "1",
+  drinkRate: "600",
 };
 
 /** Rend le formulaire avec la durée du bloc Activité, ou sans durée du tout. */

@@ -37,7 +37,8 @@ const DRINK = {
   kcalPer100: 380,
   carbsPer100: 75,
   saltPer100: 3,
-};
+  rate: "600",
+} as const;
 
 function setup(overrides: Partial<MultiProductInput> = {}) {
   const input: MultiProductInput = {
@@ -59,18 +60,19 @@ function setup(overrides: Partial<MultiProductInput> = {}) {
     order: "sequence",
     drink: plan.drink,
   });
-  return { input, plan, timeline };
+  return { input, plan, timeline, rate: input.drink?.rate ?? "600" };
 }
 
 describe("NutritionTimeline", () => {
   it("place chaque prise à sa minute sur un axe de 240 px (exemple 1)", () => {
-    const { input, plan, timeline } = setup({ drink: DRINK });
+    const { input, plan, timeline, rate } = setup({ drink: DRINK });
 
     render(
       <NutritionTimeline
         products={input.products}
         plan={plan}
         timeline={timeline}
+        rate={rate}
       />,
     );
 
@@ -92,7 +94,7 @@ describe("NutritionTimeline", () => {
   });
 
   it("suit l'ordre des produits de la timeline (exemple 9)", () => {
-    const { input, plan, timeline } = setup({
+    const { input, plan, timeline, rate } = setup({
       products: [BARRE, GEL],
       shares: [50, 50],
     });
@@ -102,6 +104,7 @@ describe("NutritionTimeline", () => {
         products={input.products}
         plan={plan}
         timeline={timeline}
+        rate={rate}
       />,
     );
 
@@ -115,13 +118,14 @@ describe("NutritionTimeline", () => {
   });
 
   it("trace une ligne de 10 px arrondie, sans indication de temps", () => {
-    const { input, plan, timeline } = setup();
+    const { input, plan, timeline, rate } = setup();
 
     render(
       <NutritionTimeline
         products={input.products}
         plan={plan}
         timeline={timeline}
+        rate={rate}
       />,
     );
 
@@ -137,6 +141,7 @@ describe("NutritionTimeline", () => {
         products={court.input.products}
         plan={court.plan}
         timeline={court.timeline}
+        rate={court.rate}
       />,
     );
     expect(screen.getByTestId("timeline-axis")).toHaveStyle({ height: "60px" });
@@ -148,6 +153,7 @@ describe("NutritionTimeline", () => {
         products={long.input.products}
         plan={long.plan}
         timeline={long.timeline}
+        rate={long.rate}
       />,
     );
     expect(screen.getByTestId("timeline-axis")).toHaveStyle({
@@ -156,13 +162,14 @@ describe("NutritionTimeline", () => {
   });
 
   it("expose un résumé accessible", () => {
-    const { input, plan, timeline } = setup({ drink: DRINK });
+    const { input, plan, timeline, rate } = setup({ drink: DRINK });
 
     render(
       <NutritionTimeline
         products={input.products}
         plan={plan}
         timeline={timeline}
+        rate={rate}
       />,
     );
 
@@ -171,5 +178,24 @@ describe("NutritionTimeline", () => {
     expect(timelineNode.getAttribute("aria-label")).toContain(
       "3 prises solides et 8 gorgées sur 120 min, 1200 ml de boisson",
     );
+  });
+
+  it("affiche le volume de prise du débit choisi (exemple 14)", () => {
+    const { input, plan, timeline } = setup({
+      drink: { ...DRINK, rate: "400" },
+    });
+
+    render(
+      <NutritionTimeline
+        products={input.products}
+        plan={plan}
+        timeline={timeline}
+        rate="400"
+      />,
+    );
+
+    const drinks = screen.getAllByTestId("timeline-drink");
+    expect(drinks).toHaveLength(8);
+    expect(drinks[0]).toHaveTextContent("100 ml");
   });
 });

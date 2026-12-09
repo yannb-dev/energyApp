@@ -46,6 +46,7 @@ const settings: NutritionSettings = {
   drinkCarbsPer100: "75",
   drinkSaltPer100: "3",
   drinkDilution: "1",
+  drinkRate: "600",
 };
 
 /** Ancien format v1 : un seul produit, en texte. */
@@ -162,6 +163,30 @@ describe("nutritionStorage", () => {
     expect(loadNutrition()?.drinkDilution).toBe("0.5");
   });
 
+  it("charge un état v2 sans drinkRate avec 600 (exemple 7)", () => {
+    const { drinkRate, ...sansDebit } = settings;
+    expect(drinkRate).toBe("600");
+    storeV2(sansDebit);
+
+    const loaded = loadNutrition();
+    expect(loaded?.drinkRate).toBe("600");
+    expect(loaded?.carbCap).toBe("70");
+    expect(loaded?.drinkDilution).toBe("1");
+    expect(loaded?.products).toHaveLength(2);
+  });
+
+  it("remplace un débit inconnu par 600 (exemple 8)", () => {
+    storeV2({ ...settings, drinkRate: "999" });
+
+    expect(loadNutrition()?.drinkRate).toBe("600");
+  });
+
+  it("conserve un débit connu", () => {
+    storeV2({ ...settings, drinkRate: "800" });
+
+    expect(loadNutrition()?.drinkRate).toBe("800");
+  });
+
   it("survit à un localStorage qui lève à la lecture", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("stockage indisponible");
@@ -228,6 +253,7 @@ describe("nutritionStorage", () => {
       expect(migrated?.drinkName).toBe("Boisson énergétique");
       expect(migrated?.strategyKey).toBeNull();
       expect(migrated?.drinkDilution).toBe("1");
+      expect(migrated?.drinkRate).toBe("600");
     });
 
     it("supprime la clé v1 et écrit la v2", () => {

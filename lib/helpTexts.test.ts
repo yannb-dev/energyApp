@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { ACTIVITY_LEVELS } from "@/lib/energy";
-import { BMR_HELP, CAPS_HELP, CARB_DURATION_GUIDE, INTENSITY_HELP, LIMITING_FACTOR_HELP, PACING_METHOD_HELP, PMA_HELP, SKIMO_INTENSITY_HELP, SKIMO_METHOD_HELP, STRATEGY_HELP, TDEE_HELP, VMA_HELP } from "@/lib/helpTexts";
+import { BMR_HELP, CAPS_HELP, CARB_DURATION_GUIDE, HYDRATION_RATE_HELP, INTENSITY_HELP, LIMITING_FACTOR_HELP, PACING_METHOD_HELP, PMA_HELP, SKIMO_INTENSITY_HELP, SKIMO_METHOD_HELP, STRATEGY_HELP, TDEE_HELP, VMA_HELP } from "@/lib/helpTexts";
 import {
   CARB_CAP_RECOMMENDED,
-  HYDRATION_CAP_ML_PER_HOUR,
+  DRINK_RATE_DEFAULT,
   HYDRATION_CAP_RECOMMENDED,
   SODIUM_CAP_RECOMMENDED,
 } from "@/lib/nutrition";
@@ -18,12 +18,30 @@ describe("helpTexts", () => {
       SODIUM_CAP_RECOMMENDED.max,
       HYDRATION_CAP_RECOMMENDED.min,
       HYDRATION_CAP_RECOMMENDED.max,
-      HYDRATION_CAP_ML_PER_HOUR,
     ];
 
     for (const reference of references) {
       expect(CAPS_HELP).toContain(String(reference));
     }
+  });
+
+  it("CAPS_HELP ne fixe plus le plafond de boisson", () => {
+    expect(CAPS_HELP).not.toContain("fixé à");
+  });
+
+  it("HYDRATION_RATE_HELP conseille sur le choix du débit", () => {
+    expect(HYDRATION_RATE_HELP).toContain("Apport hydrique");
+    expect(HYDRATION_RATE_HELP).toContain(
+      String(HYDRATION_CAP_RECOMMENDED.min),
+    );
+    expect(HYDRATION_RATE_HELP).toContain(
+      String(HYDRATION_CAP_RECOMMENDED.max),
+    );
+    expect(HYDRATION_RATE_HELP).toContain(DRINK_RATE_DEFAULT);
+    expect(HYDRATION_RATE_HELP).toContain("troubles digestifs");
+    expect(HYDRATION_RATE_HELP).toContain(
+      "Information générale, pas un conseil médical.",
+    );
   });
 
   it("CAPS_HELP contient les repères attendus", () => {

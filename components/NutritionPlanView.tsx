@@ -71,6 +71,7 @@ function buildPlanState(
   const caps = capsSchema.safeParse({
     carbCap: settings.carbCap,
     sodiumCap: settings.sodiumCap,
+    drinkRate: settings.drinkRate,
   });
   if (!caps.success) {
     return { status: "missing" };
@@ -118,6 +119,7 @@ function buildPlanState(
       kcalPer100,
       carbsPer100,
       saltPer100,
+      rate: settings.drinkRate,
     };
   }
 
@@ -302,6 +304,7 @@ function NutritionPlanContent() {
               products={products}
               plan={plan}
               timeline={timeline}
+              rate={settings.drinkRate}
             />
           </div>
         </div>

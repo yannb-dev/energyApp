@@ -124,6 +124,7 @@ const SETTINGS: NutritionSettings = {
   drinkCarbsPer100: "75",
   drinkSaltPer100: "3",
   drinkDilution: "1",
+  drinkRate: "600",
 };
 
 function store(overrides: Partial<NutritionSettings> = {}) {
@@ -247,6 +248,16 @@ describe("NutritionPlanView", () => {
     expect(screen.getByTestId("nutrition-total-carbs")).toHaveTextContent("83,0");
     expect(screen.getByTestId("nutrition-total-sodium")).toHaveTextContent("716");
     expect(screen.getByTestId("nutrition-cap-water")).toHaveTextContent("Eau : 600 ml/h");
+  });
+
+  it("suit le débit choisi jusqu'au plafond de 800 ml/h (exemple 13)", async () => {
+    store({ drinkEnabled: true, drinkRate: "800" });
+
+    renderPlan();
+
+    const gauge = await screen.findByTestId("nutrition-cap-water");
+    expect(gauge).toHaveTextContent("Eau : 800 ml/h");
+    expect(gauge).not.toHaveClass("text-danger");
   });
 
   it("calcule uniquement avec la boisson sans solide (exemple 15)", async () => {

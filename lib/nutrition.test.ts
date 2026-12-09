@@ -16,10 +16,13 @@ import {
   DRINK_DILUTION_DEFAULT,
   DRINK_DILUTION_LEVELS,
   DRINK_INTERVAL_MINUTES,
-  DRINK_SERVING_ML,
+  DRINK_RATE_DEFAULT,
+  DRINK_RATE_VALUES,
+  drinkServingMl,
   effectiveConcentration,
   HYDRATION_CAP_ML_PER_HOUR,
   HYDRATION_CAP_RECOMMENDED,
+  isDrinkRate,
   PRODUCT_TYPES,
   SODIUM_CAP_DEFAULT_MG_PER_HOUR,
   SODIUM_CAP_MAX,
@@ -59,6 +62,7 @@ function formValues(
     drinkKcalPer100: "380",
     drinkCarbsPer100: "75",
     drinkSaltPer100: "3",
+    drinkRate: "600",
     ...overrides,
   };
 }
@@ -84,9 +88,30 @@ describe("constantes de nutrition", () => {
 
   it("expose les constantes de conversion", () => {
     expect(SODIUM_MG_PER_GRAM_SALT).toBe(400);
-    expect(DRINK_SERVING_ML).toBe(150);
     expect(DRINK_INTERVAL_MINUTES).toBe(15);
     expect(TEXT_MAX_LENGTH).toBe(50);
+  });
+});
+
+describe("débit d'apport hydrique — exemples 1 à 6", () => {
+  it("propose cinq crans de 400 à 800 ml/h, défaut 600", () => {
+    expect(DRINK_RATE_VALUES).toEqual(["400", "500", "600", "700", "800"]);
+    expect(DRINK_RATE_DEFAULT).toBe("600");
+  });
+
+  it("déduit le volume d'une prise du débit horaire", () => {
+    expect(drinkServingMl("400")).toBe(100);
+    expect(drinkServingMl("500")).toBe(125);
+    expect(drinkServingMl("600")).toBe(150);
+    expect(drinkServingMl("700")).toBe(175);
+    expect(drinkServingMl("800")).toBe(200);
+  });
+
+  it("reconnaît un débit enregistré (exemple 6)", () => {
+    expect(isDrinkRate("700")).toBe(true);
+    expect(isDrinkRate("550")).toBe(false);
+    expect(isDrinkRate(600)).toBe(false);
+    expect(isDrinkRate(null)).toBe(false);
   });
 });
 
@@ -164,6 +189,7 @@ describe("validateNutritionInputs", () => {
       drinkKcalPer100: "",
       drinkCarbsPer100: "",
       drinkSaltPer100: "",
+      drinkRate: "600",
     });
 
     expect(Object.keys(errors).sort()).toEqual(
@@ -374,6 +400,35 @@ describe("computeNutritionPlan — exemple 4", () => {
   });
 });
 
+describe("computeNutritionPlan — débit hydrique (exemples 1 à 3)", () => {
+  it("garde 600 ml/h par défaut : 4 prises de 150 ml sur 60 min (exemple 1)", () => {
+    const plan = computeNutritionPlan(
+      formValues({ minutes: "60", drinkEnabled: true }),
+    );
+    expect(plan?.drink?.servings).toBe(4);
+    expect(plan?.drink?.volumeMl).toBeCloseTo(600, 6);
+    expect(plan?.drink?.powderG).toBeCloseTo(24, 6);
+  });
+
+  it("descend à 400 ml/h : 4 prises de 100 ml (exemple 2)", () => {
+    const plan = computeNutritionPlan(
+      formValues({ minutes: "60", drinkEnabled: true, drinkRate: "400" }),
+    );
+    expect(plan?.drink?.servings).toBe(4);
+    expect(plan?.drink?.volumeMl).toBeCloseTo(400, 6);
+    expect(plan?.drink?.powderG).toBeCloseTo(16, 6);
+  });
+
+  it("monte à 800 ml/h : 4 prises de 200 ml (exemple 3)", () => {
+    const plan = computeNutritionPlan(
+      formValues({ minutes: "60", drinkEnabled: true, drinkRate: "800" }),
+    );
+    expect(plan?.drink?.servings).toBe(4);
+    expect(plan?.drink?.volumeMl).toBeCloseTo(800, 6);
+    expect(plan?.drink?.powderG).toBeCloseTo(32, 6);
+  });
+});
+
 describe("computeNutritionPlan — cas limites", () => {
   it("alerte quand une unité dépasserait le plafond glucides", () => {
     const plan = computeNutritionPlan(
@@ -522,7 +577,7 @@ describe("buildNutritionTimeline — exemple 3", () => {
 
 describe("plafond hydrique et axe vertical", () => {
   it("expose les constantes de la timeline verticale", () => {
-    expect(HYDRATION_CAP_ML_PER_HOUR).toBe(750);
+    expect(HYDRATION_CAP_ML_PER_HOUR).toBe(800);
     expect(HYDRATION_CAP_RECOMMENDED).toEqual({ min: 400, max: 800 });
     expect(TIMELINE_PX_PER_10_MIN).toBe(20);
   });
@@ -554,9 +609,9 @@ describe("plafond hydrique et axe vertical", () => {
     expect(computeHydrationRate(withDrink, 0)).toBe(0);
   });
 
-  it("signale un dépassement hydrique avec le plafond de 750 ml/h", () => {
+  it("signale un dépassement hydrique au-delà de 800 ml/h", () => {
     const usage = computeCapUsage(900, HYDRATION_CAP_ML_PER_HOUR);
-    expect(usage.ratio).toBeCloseTo(1.2, 6);
+    expect(usage.ratio).toBeCloseTo(1.125, 6);
     expect(usage.exceeded).toBe(true);
   });
 });
@@ -600,7 +655,8 @@ const DRINK = {
   kcalPer100: 380,
   carbsPer100: 75,
   saltPer100: 3,
-};
+  rate: "600",
+} as const;
 
 function multi(overrides: Partial<MultiProductInput> = {}): MultiProductInput {
   return {
@@ -715,6 +771,46 @@ describe("computeMultiProductPlan — exemple 6", () => {
     expect(plan.totals.carbsG).toBeCloseTo(83, 6);
     expect(plan.totals.sodiumMg).toBeCloseTo(716, 6);
     expect(plan.totals.kcal).toBeCloseTo(482.4, 6);
+  });
+});
+
+describe("computeMultiProductPlan — débit hydrique (exemples 4 et 5)", () => {
+  it("calcule 6 prises de 175 ml à 700 ml/h sur 90 min (exemple 4)", () => {
+    const plan = computeMultiProductPlan(
+      multi({
+        minutes: 90,
+        products: [],
+        shares: [],
+        drink: { ...DRINK, rate: "700" },
+      }),
+    );
+
+    expect(plan.drink?.servings).toBe(6);
+    expect(plan.drink?.volumeMl).toBeCloseTo(1050, 6);
+    expect(computeHydrationRate(plan, 90)).toBeCloseTo(700, 6);
+  });
+
+  it("fait varier poudre, glucides et sodium comme le débit (exemple 5)", () => {
+    const normal = computeMultiProductPlan(
+      multi({ products: [], shares: [], drink: DRINK }),
+    );
+    const haut = computeMultiProductPlan(
+      multi({ products: [], shares: [], drink: { ...DRINK, rate: "800" } }),
+    );
+
+    expect(haut.drink?.volumeMl).toBeCloseTo(1600, 6);
+    expect(haut.drink?.powderG).toBeCloseTo(
+      (normal.drink?.powderG ?? 0) * (4 / 3),
+      6,
+    );
+    expect(haut.drink?.carbsG).toBeCloseTo(
+      (normal.drink?.carbsG ?? 0) * (4 / 3),
+      6,
+    );
+    expect(haut.drink?.sodiumMg).toBeCloseTo(
+      (normal.drink?.sodiumMg ?? 0) * (4 / 3),
+      6,
+    );
   });
 });
 

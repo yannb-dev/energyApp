@@ -11,6 +11,9 @@
 9. Créer un feedBack des activités enregistrer afin d'adapter les différents calculs et répartition des produits ingérés.
 10. Ajouter une page "After-Activity" qui apport un plan pour la reconstruction des réserves glucidiques, hydriques et des apports en protéines.
 11. Appliquer un nettoyage de la code base pour retirer le code mort.
+12. Incrémentation d'une récupération d'email et d'un formulaire sur l'expérience utilisateur.
+13. Incrémentation de la timeline sur le profil altimétrique, modification direct sur profil des temps de prises par l'utilisateur.
+14. Gestion de la quantité d'apport hydrique
 
 ## Détail de chaque nouvelle fonctionnalité
 
@@ -232,6 +235,18 @@ _Bug identifé_
 Les résultats ne sont pas modifié (coût de l'effort, Métabolisme de base, Dépense journalière) après une modification <button>Modifier mes données</button> il manque un rechargement d'état, la modification apparait avec une manipulation **affichage/masquage d'un infotools**
 
 ### 13. Incrémentation de la timeline sur le profil altimétrique, modification direct sur profil des temps de prises par l'utilisateur.
+
+### 14. Gestion de la quantité d'apport hydrique
+
+_context_ L'application prend une valeur fixe de 600ml/h d'apport hydrique. Une infotools apporte un conseil et un détail de calcul.
+
+**A modifier** Offrir la possibilité à l'utilisateur d'ajuster la valeur entre 400 et 800ml/h via une barre de selection identique à la selection de concentration de boisson énergétique dans la section "Plafond à respecter sous les saisies des valeurs "glucides" et "sodium".
+Adapter le message de l'infotools => ajout d'un <p> contenant des conseil sur la valeur à choisir entre 400 et 800ml/h.
+
+### 14.1 Correction
+
+> - **context** le button "Voir mon plan" refuse le router.push si aucun produit n'est ajouter en localStorage
+>   _correction_ autoriser une saisie unique de "Boisson", le "Produit" reste optionelle.
 
 # Marketing - Plan de développement
 

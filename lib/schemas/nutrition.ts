@@ -10,6 +10,7 @@ import {
   DRINK_DILUTION_VALUES,
   DRINK_KCAL_MAX,
   DRINK_KCAL_MIN,
+  DRINK_RATE_VALUES,
   DRINK_SALT_MAX,
   DRINK_SALT_MIN,
   SODIUM_CAP_MAX,
@@ -43,6 +44,7 @@ export const capsSchema = z.object({
       "mg/h",
     ),
   }),
+  drinkRate: z.enum(DRINK_RATE_VALUES).optional(),
 });
 
 /** Champs de la boisson : contrôlés seulement quand la case est cochée. */
