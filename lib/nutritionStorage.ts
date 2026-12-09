@@ -9,12 +9,15 @@ import {
   DRINK_DILUTION_DEFAULT,
   DRINK_KCAL_MAX,
   DRINK_KCAL_MIN,
+  DRINK_RATE_DEFAULT,
   DRINK_SALT_MAX,
   DRINK_SALT_MIN,
   isDrinkDilution,
+  isDrinkRate,
   SODIUM_CAP_MAX,
   SODIUM_CAP_MIN,
   type DrinkDilution,
+  type DrinkRate,
 } from "@/lib/nutrition";
 import {
   draftToProduct,
@@ -55,6 +58,7 @@ export type NutritionSettings = {
   drinkCarbsPer100: string;
   drinkSaltPer100: string;
   drinkDilution: DrinkDilution;
+  drinkRate: DrinkRate;
 };
 
 export const EMPTY_NUTRITION_SETTINGS: NutritionSettings = {
@@ -71,6 +75,7 @@ export const EMPTY_NUTRITION_SETTINGS: NutritionSettings = {
   drinkCarbsPer100: "",
   drinkSaltPer100: "",
   drinkDilution: DRINK_DILUTION_DEFAULT,
+  drinkRate: DRINK_RATE_DEFAULT,
 };
 
 /** Champ décimal enregistré : vide accepté, sinon lisible et dans les bornes. */
@@ -129,6 +134,10 @@ const storedNutritionSchema = z
       .transform((value) =>
         isDrinkDilution(value) ? value : DRINK_DILUTION_DEFAULT,
       ),
+    drinkRate: z
+      .unknown()
+      .optional()
+      .transform((value) => (isDrinkRate(value) ? value : DRINK_RATE_DEFAULT)),
   })
   .superRefine((values, ctx) => {
     if (values.selectedIds.length > MAX_SELECTED_PRODUCTS) {
@@ -281,6 +290,7 @@ export function loadNutrition(): NutritionSettings | null {
     drinkCarbsPer100: legacy.drinkCarbsPer100,
     drinkSaltPer100: legacy.drinkSaltPer100,
     drinkDilution: DRINK_DILUTION_DEFAULT,
+    drinkRate: DRINK_RATE_DEFAULT,
   };
 
   saveItem(NUTRITION_STORAGE_KEY, migrated);

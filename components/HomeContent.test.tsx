@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import HomeContent from "@/components/HomeContent";
 import { ENGAGEMENT_STORAGE_KEY } from "@/lib/engagementStorage";
+import { NUTRITION_STORAGE_KEY } from "@/lib/nutritionStorage";
 import {
   PROFILE_STORAGE_KEY,
   type ProfileSettings,
@@ -263,6 +264,84 @@ describe("HomeContent", () => {
     expect(rows).toHaveLength(5);
     expect(rows[1]).toHaveTextContent("Moins de 45 min");
     expect(rows[4]).toHaveTextContent("Au-delà de 2 h 30");
+  });
+
+  it("ajoute les conseils de débit hydrique dans un paragraphe distinct (exemple 15)", async () => {
+    renderWithProviders(<HomeContent />);
+    const u = userEvent.setup();
+
+    await u.click(
+      screen.getByRole("button", { name: "Aide : plafond à respecter" }),
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Plafond à respecter" });
+    expect(dialog).not.toHaveTextContent("fixé à 750 ml/h");
+
+    const advice = within(dialog).getByText(/Apport hydrique : 400 ml\/h/);
+    expect(advice.tagName).toBe("P");
+    expect(advice).toHaveTextContent("troubles digestifs");
+  });
+
+  it("place le curseur d'apport hydrique sous les plafonds, à 600 par défaut (exemple 11)", () => {
+    renderWithProviders(<HomeContent />);
+
+    const carbs = screen.getByLabelText("Glucides max (g/h)");
+    const sodium = screen.getByLabelText("Sodium max (mg/h)");
+    const rate = screen.getByLabelText("Apport hydrique (ml/h)");
+
+    expect(
+      carbs.compareDocumentPosition(rate) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      sodium.compareDocumentPosition(rate) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(rate).toHaveValue("2");
+    expect(rate).toHaveAttribute("aria-valuetext", "600 ml/h");
+    expect(screen.getByTestId("drink-rate-result")).toHaveTextContent(
+      "Prise : 150 ml toutes les 15 min",
+    );
+  });
+
+  it("enregistre le débit choisi et met à jour le volume par prise (exemple 12)", () => {
+    renderWithProviders(<HomeContent />);
+
+    fireEvent.change(screen.getByLabelText("Apport hydrique (ml/h)"), {
+      target: { value: "4" },
+    });
+
+    expect(screen.getByTestId("drink-rate-result")).toHaveTextContent(
+      "Prise : 200 ml toutes les 15 min",
+    );
+    expect(screen.getByLabelText("Apport hydrique (ml/h)")).toHaveAttribute(
+      "aria-valuetext",
+      "800 ml/h",
+    );
+
+    const stored = JSON.parse(
+      window.localStorage.getItem(NUTRITION_STORAGE_KEY) ?? "{}",
+    ) as { drinkRate?: string };
+    expect(stored.drinkRate).toBe("800");
+  });
+
+  it("ramène le curseur à 600 à la réinitialisation (exemple 16)", async () => {
+    renderWithProviders(<HomeContent />);
+    const u = userEvent.setup();
+
+    fireEvent.change(screen.getByLabelText("Apport hydrique (ml/h)"), {
+      target: { value: "0" },
+    });
+    expect(screen.getByTestId("drink-rate-result")).toHaveTextContent(
+      "Prise : 100 ml toutes les 15 min",
+    );
+
+    await u.click(
+      screen.getByRole("button", { name: "Réinitialiser la nutrition" }),
+    );
+
+    expect(screen.getByLabelText("Apport hydrique (ml/h)")).toHaveValue("2");
+    expect(screen.getByTestId("drink-rate-result")).toHaveTextContent(
+      "Prise : 150 ml toutes les 15 min",
+    );
   });
 
   it("mode GPX : résumé seul, sans profil ni tableau (exemple 9)", async () => {

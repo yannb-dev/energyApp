@@ -40,6 +40,20 @@ describe("capsSchema", () => {
       sodiumCap: "Le sodium max est obligatoire.",
     });
   });
+
+  it("accepte un débit hydrique connu (exemple 10)", () => {
+    expect(toFieldErrors(capsSchema, { ...CAPS, drinkRate: "500" })).toEqual({});
+  });
+
+  it("refuse un débit hydrique inconnu (exemple 10)", () => {
+    expect(
+      capsSchema.safeParse({ ...CAPS, drinkRate: "450" }).success,
+    ).toBe(false);
+  });
+
+  it("accepte un débit absent", () => {
+    expect(capsSchema.safeParse(CAPS).success).toBe(true);
+  });
 });
 
 describe("drinkSchema", () => {

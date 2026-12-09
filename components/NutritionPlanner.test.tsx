@@ -116,6 +116,7 @@ const SETTINGS: NutritionSettings = {
   drinkCarbsPer100: "",
   drinkSaltPer100: "",
   drinkDilution: "1",
+  drinkRate: "600",
 };
 
 /** Rend le formulaire avec la durée du bloc Activité, ou sans durée du tout. */
@@ -472,6 +473,44 @@ describe("NutritionPlanner", () => {
 
     expect(screen.getByText("La marque est obligatoire.")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("14.1 : navigue avec une boisson valide et aucun produit", async () => {
+    renderPlanner(EFFORT_120);
+    const u = userEvent.setup();
+
+    await fillDrink(u);
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
+
+    expect(push).toHaveBeenCalledWith("/nutrition");
+    expect(
+      screen.queryByText("La marque est obligatoire."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("14.1 : ne navigue pas si la boisson seule est incomplète", async () => {
+    renderPlanner(EFFORT_120);
+    const u = userEvent.setup();
+
+    await u.click(screen.getByLabelText("Ajouter une boisson énergétique"));
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
+
+    expect(push).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText("La marque est obligatoire."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("14.1 : un brouillon produit partiel reste validé même avec une boisson", async () => {
+    renderPlanner(EFFORT_120);
+    const u = userEvent.setup();
+
+    await fillDrink(u);
+    await u.type(screen.getByLabelText("Nom du produit"), "Barre");
+    await u.click(screen.getByRole("button", { name: "Voir mon plan" }));
+
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByText("La marque est obligatoire.")).toBeInTheDocument();
   });
 
   it("replie et rouvre la boisson", async () => {

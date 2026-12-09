@@ -1,7 +1,8 @@
 import { SolidIcon, BottleIcon } from "@/components/NutritionIcons";
 import {
-  DRINK_SERVING_ML,
+  drinkServingMl,
   timelineOffsetPx,
+  type DrinkRate,
   type MultiProductPlan,
   type NutritionTimeline as TimelineData,
 } from "@/lib/nutrition";
@@ -33,17 +34,21 @@ type NutritionTimelineProps = {
   products: Product[];
   plan: MultiProductPlan;
   timeline: TimelineData;
+  /** Débit d'apport hydrique : fixe le volume de chaque prise. */
+  rate: DrinkRate;
 };
 
 export default function NutritionTimeline({
   products,
   plan,
   timeline,
+  rate,
 }: NutritionTimelineProps) {
   const minutes = timeline.minutes;
   const height = timelineOffsetPx(minutes);
   const solids = timeline.events.filter((event) => event.kind === "solid");
   const drinks = timeline.events.filter((event) => event.kind === "drink");
+  const servingMl = drinkServingMl(rate);
   const volumeMl = plan.drink ? Math.round(plan.drink.volumeMl) : 0;
 
   const label = plan.drink
@@ -106,7 +111,7 @@ export default function NutritionTimeline({
                   {formatMinutes(event.minute)} min
                 </span>
                 <span className="text-xs text-muted">
-                  {DRINK_SERVING_ML} ml
+                  {servingMl} ml
                 </span>
               </div>
             ))}

@@ -21,7 +21,7 @@ import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import { validateInputs } from "@/lib/energy";
 import { validateEffort } from "@/lib/effort";
 import { incrementViewPlan, isFeedbackDone } from "@/lib/engagementStorage";
-import { CAPS_HELP, CARB_DURATION_GUIDE } from "@/lib/helpTexts";
+import { CAPS_HELP, CARB_DURATION_GUIDE, HYDRATION_RATE_HELP } from "@/lib/helpTexts";
 import { findSport, supportsGpx } from "@/lib/sports";
 
 export default function HomeContent() {
@@ -96,6 +96,7 @@ function HomeForm() {
           title="Plafond à respecter"
         >
           {CAPS_HELP}
+          <p className="mt-2">{HYDRATION_RATE_HELP}</p>
           <table className="mt-3 w-full table-fixed border-collapse text-left text-xs">
             <caption className="mb-1 text-left text-sm font-semibold text-ink">
               Repères de glucides selon la durée
@@ -130,7 +131,10 @@ function HomeForm() {
         </InfoTooltip>
       </div>
       <FormProvider {...forms.capsForm}>
-        <CapsFields patchSettings={forms.patchSettings} />
+        <CapsFields
+          patchSettings={forms.patchSettings}
+          drinkRate={forms.settings.drinkRate}
+        />
       </FormProvider>
     </div>
   );

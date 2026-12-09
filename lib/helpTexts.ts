@@ -1,7 +1,8 @@
 import { ACTIVITY_LEVELS } from "@/lib/energy";
 import {
   CARB_CAP_RECOMMENDED,
-  HYDRATION_CAP_ML_PER_HOUR,
+  DRINK_RATE_DEFAULT,
+  DRINK_RATE_VALUES,
   HYDRATION_CAP_RECOMMENDED,
   SODIUM_CAP_RECOMMENDED,
 } from "@/lib/nutrition";
@@ -21,10 +22,17 @@ export const CAPS_HELP =
   "cela demande une adaptation et de l'entraînement ; " +
   `sodium ${SODIUM_CAP_RECOMMENDED.min} à ${SODIUM_CAP_RECOMMENDED.max} mg/h ` +
   "(selon la température, on transpire davantage et on évacue plus de sodium ; " +
-  "des sueurs très salées augmentent cette valeur) ; " +
-  `boisson ${HYDRATION_CAP_RECOMMENDED.min} à ${HYDRATION_CAP_RECOMMENDED.max} ml/h ` +
-  `(plafond de boisson fixé à ${HYDRATION_CAP_ML_PER_HOUR} ml/h, attention à ne pas ` +
-  `dépasser 1 L/h sous risque d'hyponatrémie). ${DISCLAIMER}`;
+  "des sueurs très salées augmentent cette valeur)";
+
+/** Conseils pour choisir le débit d'apport hydrique, sous `CAPS_HELP`. */
+export const HYDRATION_RATE_HELP =
+  `Apport hydrique : ${HYDRATION_CAP_RECOMMENDED.min} ml/h pour un effort court, ` +
+  "température douce avec une faible intensité d'effort ; " +
+  `${DRINK_RATE_DEFAULT} ml/h est une valeur médiane pour la plupart des efforts ; ` +
+  `${DRINK_RATE_VALUES[DRINK_RATE_VALUES.length - 2]} à ${HYDRATION_CAP_RECOMMENDED.max} ml/h ` +
+  "pour une forte transpiration ou un effort long sous des chaleurs forte. Teste en entraînement : " +
+  "trop boire peut donner des troubles digestifs, et au-delà d'1 L/h le risque " +
+  `d'hyponatrémie augmente. ${DISCLAIMER}`;
 
 /** Repères de glucides selon la durée de l'effort, sous `CAPS_HELP`. */
 export const CARB_DURATION_GUIDE = [

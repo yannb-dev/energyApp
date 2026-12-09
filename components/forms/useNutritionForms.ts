@@ -13,6 +13,7 @@ import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import {
   CARB_CAP_DEFAULT_G_PER_HOUR,
   DRINK_DILUTION_DEFAULT,
+  DRINK_RATE_DEFAULT,
   SODIUM_CAP_DEFAULT_MG_PER_HOUR,
 } from "@/lib/nutrition";
 import {
@@ -163,7 +164,11 @@ export default function useNutritionForms(): NutritionForms {
     shouldFocusError: false,
   });
   const capsForm = useForm<CapsValues>({
-    defaultValues: { carbCap: settings.carbCap, sodiumCap: settings.sodiumCap },
+    defaultValues: {
+      carbCap: settings.carbCap,
+      sodiumCap: settings.sodiumCap,
+      drinkRate: settings.drinkRate,
+    },
     resolver: zodResolver(capsSchema),
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -302,8 +307,11 @@ export default function useNutritionForms(): NutritionForms {
    */
   async function submitAll(): Promise<boolean> {
     const draft = productForm.getValues();
-    // Sans produit enregistré, le formulaire ouvert fait foi.
-    const mustValidateDraft = !isDraftEmpty(draft) || settings.products.length === 0;
+    // Sans produit enregistré, le formulaire ouvert fait foi, sauf si une
+    // boisson est activée : la boisson seule suffit, le produit reste optionnel.
+    const mustValidateDraft =
+      !isDraftEmpty(draft) ||
+      (settings.products.length === 0 && !settings.drinkEnabled);
 
     const productOk = mustValidateDraft ? await submitForm(productForm) : true;
     const capsOk = await submitForm(capsForm);
@@ -343,7 +351,11 @@ export default function useNutritionForms(): NutritionForms {
     setOpenDrink(true);
 
     const defaults = emptySettings();
-    capsForm.reset({ carbCap: defaults.carbCap, sodiumCap: defaults.sodiumCap });
+    capsForm.reset({
+      carbCap: defaults.carbCap,
+      sodiumCap: defaults.sodiumCap,
+      drinkRate: DRINK_RATE_DEFAULT,
+    });
     drinkForm.reset({
       drinkEnabled: false,
       drinkBrand: "",

@@ -48,6 +48,7 @@ const NUTRITION: NutritionSettings = {
   drinkCarbsPer100: "",
   drinkSaltPer100: "",
   drinkDilution: "1",
+  drinkRate: "600",
 };
 
 const wrapper = ({ children }: { children: ReactNode }) => (

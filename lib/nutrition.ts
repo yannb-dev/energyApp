@@ -99,12 +99,28 @@ export function effectiveConcentration(
 /** 1 g de sel apporte 400 mg de sodium. */
 export const SODIUM_MG_PER_GRAM_SALT = 400;
 
-/** Une prise de boisson toutes les 15 min, 150 ml par prise. */
-export const DRINK_SERVING_ML = 150;
+/** Débits d'apport hydrique proposés par le curseur, du plus faible au plus élevé (ml/h). */
+export const DRINK_RATE_VALUES = ["400", "500", "600", "700", "800"] as const;
+export type DrinkRate = (typeof DRINK_RATE_VALUES)[number];
+
+/** Débit par défaut : comportement actuel inchangé (600 ml/h). */
+export const DRINK_RATE_DEFAULT: DrinkRate = "600";
+
+/** Reconnaît un débit enregistré. */
+export function isDrinkRate(value: unknown): value is DrinkRate {
+  return (DRINK_RATE_VALUES as readonly unknown[]).includes(value);
+}
+
+/** Volume d'une prise : un quart du débit horaire, l'intervalle restant à 15 min. */
+export function drinkServingMl(rate: DrinkRate): number {
+  return Number(rate) / 4;
+}
+
+/** Une prise de boisson toutes les 15 min ; le volume vient du débit choisi. */
 export const DRINK_INTERVAL_MINUTES = 15;
 
 /** Plafond hydrique : constante de l'application, jamais saisie ni stockée. */
-export const HYDRATION_CAP_ML_PER_HOUR = 750;
+export const HYDRATION_CAP_ML_PER_HOUR = 800;
 export const HYDRATION_CAP_RECOMMENDED = { min: 400, max: 800 };
 
 /** Échelle de la timeline verticale : 20 px par tranche de 10 min. */
@@ -132,6 +148,7 @@ export type NutritionFormValues = {
   drinkKcalPer100: string;
   drinkCarbsPer100: string;
   drinkSaltPer100: string;
+  drinkRate: DrinkRate;
 };
 
 export type NutritionField = Exclude<keyof NutritionFormValues, "drinkEnabled">;
@@ -156,6 +173,7 @@ export const DEFAULT_NUTRITION_VALUES: NutritionFormValues = {
   drinkKcalPer100: "",
   drinkCarbsPer100: "",
   drinkSaltPer100: "",
+  drinkRate: DRINK_RATE_DEFAULT,
 };
 
 export type DrinkIntake = {
@@ -412,7 +430,7 @@ export function computeNutritionPlan(
     const drinkSaltPer100 = parseDecimal(values.drinkSaltPer100) ?? 0;
 
     const servings = Math.floor(minutes / DRINK_INTERVAL_MINUTES);
-    const volumeMl = servings * DRINK_SERVING_ML;
+    const volumeMl = servings * drinkServingMl(values.drinkRate);
     const powderG = (volumeMl * concentration) / 1000;
 
     drink = {
@@ -610,6 +628,8 @@ export type DrinkInput = {
   kcalPer100: number;
   carbsPer100: number;
   saltPer100: number;
+  /** Débit d'apport hydrique choisi, qui fixe le volume de chaque prise. */
+  rate: DrinkRate;
 };
 
 /** Entrée du calcul multi-produits : plafonds, durée, produit(s) retenu(s) et parts. */
@@ -649,7 +669,7 @@ function buildDrinkIntake(
   }
 
   const servings = Math.floor(minutes / DRINK_INTERVAL_MINUTES);
-  const volumeMl = servings * DRINK_SERVING_ML;
+  const volumeMl = servings * drinkServingMl(input.rate);
   const powderG = (volumeMl * input.concentration) / 1000;
 
   return {
