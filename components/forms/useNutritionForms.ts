@@ -307,8 +307,11 @@ export default function useNutritionForms(): NutritionForms {
    */
   async function submitAll(): Promise<boolean> {
     const draft = productForm.getValues();
-    // Sans produit enregistré, le formulaire ouvert fait foi.
-    const mustValidateDraft = !isDraftEmpty(draft) || settings.products.length === 0;
+    // Sans produit enregistré, le formulaire ouvert fait foi, sauf si une
+    // boisson est activée : la boisson seule suffit, le produit reste optionnel.
+    const mustValidateDraft =
+      !isDraftEmpty(draft) ||
+      (settings.products.length === 0 && !settings.drinkEnabled);
 
     const productOk = mustValidateDraft ? await submitForm(productForm) : true;
     const capsOk = await submitForm(capsForm);
