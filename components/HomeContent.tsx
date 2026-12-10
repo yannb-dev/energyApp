@@ -8,7 +8,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormProvider, useWatch } from "react-hook-form";
-
 import EnergyCalculator from "@/components/EnergyCalculator";
 import InfoTooltip from "@/components/InfoTooltip";
 import NutritionPlanner from "@/components/NutritionPlanner";
@@ -21,7 +20,11 @@ import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import { validateInputs } from "@/lib/energy";
 import { validateEffort } from "@/lib/effort";
 import { incrementViewPlan, isFeedbackDone } from "@/lib/engagementStorage";
-import { CAPS_HELP, CARB_DURATION_GUIDE, HYDRATION_RATE_HELP } from "@/lib/helpTexts";
+import {
+  CAPS_HELP,
+  CARB_DURATION_GUIDE,
+  HYDRATION_RATE_HELP,
+} from "@/lib/helpTexts";
 import { findSport, supportsGpx } from "@/lib/sports";
 
 export default function HomeContent() {
