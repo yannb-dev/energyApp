@@ -255,6 +255,18 @@ Adapter le message de l'infotools => ajout d'un <p> contenant des conseil sur la
 > - **context** le button "Voir mon plan" refuse le router.push si aucun produit n'est ajouter en localStorage
 >   _correction_ autoriser une saisie unique de "Boisson", le "Produit" reste optionelle.
 
+### 15 Animation - Marketing
+
+Développement de l'animation du logo.svg présent dans /public
+
+Animation de qualité profesionnelle. _format .mp4_ à destination des "réel" Instagram et TikTok animation centré. Doit correspondre à un affichage pour smartphone.
+
+Visuel 1 : Les éléments associé gonfle, vibre se dissociés se reforme de façon désynchronisé. L'animation courte de 2000ms est percutante .
+
+Visuel 2 : surprend moi, animation de 1500ms.
+
+Cette partie est la phase 1 elle sera amélioré après validation.
+
 # Marketing - Plan de développement
 
 Application utilisée comme outil pour les sportifs d'endurance.
