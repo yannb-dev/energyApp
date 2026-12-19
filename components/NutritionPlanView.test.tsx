@@ -232,6 +232,46 @@ describe("NutritionPlanView", () => {
     );
   });
 
+  it("« Donner mon avis » pointe vers le formulaire (exemple 3)", async () => {
+    store();
+
+    renderPlan();
+
+    await screen.findByTestId("nutrition-results");
+    expect(screen.getByRole("link", { name: "Donner mon avis" })).toHaveAttribute(
+      "href",
+      "/feedback",
+    );
+  });
+
+  it("« Donner mon avis » est placé entre le rappel et les résultats (exemple 4)", async () => {
+    store();
+
+    renderPlan();
+
+    const results = await screen.findByRole("heading", { name: "Résultats" });
+    const rappel = screen.getByRole("button", {
+      name: "Rappel de l'activité",
+    });
+    const link = screen.getByRole("link", { name: "Donner mon avis" });
+
+    expect(
+      rappel.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      link.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("n'affiche pas « Donner mon avis » quand les données manquent (exemple 5)", async () => {
+    renderPlan();
+
+    expect(await screen.findByText("Données introuvables")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Donner mon avis" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("déduit la boisson du budget et la présente dans une tuile (exemple 6)", async () => {
     store({ drinkEnabled: true });
 

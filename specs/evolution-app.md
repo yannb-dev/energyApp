@@ -14,6 +14,7 @@
 12. Incrémentation d'une récupération d'email et d'un formulaire sur l'expérience utilisateur.
 13. Incrémentation de la timeline sur le profil altimétrique, modification direct sur profil des temps de prises par l'utilisateur.
 14. Gestion de la quantité d'apport hydrique
+15. Modification retour utilisateur
 
 ## Détail de chaque nouvelle fonctionnalité
 
@@ -234,6 +235,12 @@ _Bug identifé_
 
 Les résultats ne sont pas modifié (coût de l'effort, Métabolisme de base, Dépense journalière) après une modification <button>Modifier mes données</button> il manque un rechargement d'état, la modification apparait avec une manipulation **affichage/masquage d'un infotools**
 
+### 12.3 Adaptation
+
+> - Le questionnaire utilisateur ne doit plus être déclenché via des _count_ cela empêche l'utilisateur d'effectuer plusieurs retours. Le retour expérience et l'ouverture du questionnaire doit pouvoir se réaliser via un bouton visuel en haut de la page /nutrition juste au dessus du bloc **Résultats**
+
+Mission : Retirer les functions de _count_ lié au questionnaire + adapter les tests pour qu'ils soient vert + ajouter un bouton déclencheur sur la page /nutrition
+
 ### 13. Incrémentation de la timeline sur le profil altimétrique, modification direct sur profil des temps de prises par l'utilisateur.
 
 ### 14. Gestion de la quantité d'apport hydrique
@@ -247,6 +254,18 @@ Adapter le message de l'infotools => ajout d'un <p> contenant des conseil sur la
 
 > - **context** le button "Voir mon plan" refuse le router.push si aucun produit n'est ajouter en localStorage
 >   _correction_ autoriser une saisie unique de "Boisson", le "Produit" reste optionelle.
+
+### 15 Animation - Marketing
+
+Développement de l'animation du logo.svg présent dans /public
+
+Animation de qualité profesionnelle. _format .mp4_ à destination des "réel" Instagram et TikTok animation centré. Doit correspondre à un affichage pour smartphone.
+
+Visuel 1 : Les éléments associé gonfle, vibre se dissociés se reforme de façon désynchronisé. L'animation courte de 2000ms est percutante .
+
+Visuel 2 : surprend moi, animation de 1500ms.
+
+Cette partie est la phase 1 elle sera amélioré après validation.
 
 # Marketing - Plan de développement
 

@@ -20,7 +20,6 @@ import { useActivity } from "@/components/providers/ActivityProvider";
 import { useUserSettings } from "@/components/providers/UserSettingsProvider";
 import { validateInputs } from "@/lib/energy";
 import { validateEffort } from "@/lib/effort";
-import { incrementViewPlan, isFeedbackDone } from "@/lib/engagementStorage";
 import { CAPS_HELP, CARB_DURATION_GUIDE, HYDRATION_RATE_HELP } from "@/lib/helpTexts";
 import { findSport, supportsGpx } from "@/lib/sports";
 
@@ -77,10 +76,7 @@ function HomeForm() {
     const nutritionOk = await forms.submitAll();
 
     if (settingsOk && activityOk && nutritionOk && minutes !== null) {
-      const count = incrementViewPlan();
-      router.push(
-        count === 3 && !isFeedbackDone() ? "/feedback" : "/nutrition",
-      );
+      router.push("/nutrition");
     }
   }
 

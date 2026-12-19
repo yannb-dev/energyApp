@@ -10,7 +10,8 @@
     "run": "npm run test",
     "test": "vitest",
     "test:run": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "logo:render": "node scripts/logo-animation/render.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

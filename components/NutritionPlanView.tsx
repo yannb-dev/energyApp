@@ -272,6 +272,10 @@ function NutritionPlanContent() {
         </InfoTooltip>
       </div>
 
+      <Link href="/feedback" className={`motion-safe:animate-rise ${LINK}`}>
+        Donner mon avis
+      </Link>
+
       <section
         className={`motion-safe:animate-rise rise-delay-2 ${CARD}`}
         aria-labelledby="titre-resultats"
