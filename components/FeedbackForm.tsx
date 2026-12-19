@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -13,7 +14,6 @@ import {
   FIELD_LABEL,
 } from "@/components/forms/styles";
 import { sendContact } from "@/lib/contactClient";
-import { markFeedbackDone } from "@/lib/engagementStorage";
 import {
   COMMENT_LABEL,
   COMMENT_MAX_LENGTH,
@@ -72,8 +72,17 @@ function RadioGroup({
   );
 }
 
-/** Retour d'expérience en neuf questions, proposé au sixième plan. */
+/** Retour d'expérience en neuf questions. */
 export default function FeedbackForm() {
+  // Avec `cacheComponents`, Next masque la page au lieu de la démonter : cette
+  // clé recrée le contenu à chaque navigation, comme le recommande le guide
+  // « Preserving UI state » (`useRouter().bfcacheId`).
+  const { bfcacheId } = useRouter();
+  return <FeedbackContent key={bfcacheId} />;
+}
+
+/** Contenu du formulaire, recréé à chaque navigation vers `/feedback`. */
+function FeedbackContent() {
   const formId = useId();
   const [status, setStatus] = useState<SendStatus>("idle");
 
@@ -103,7 +112,6 @@ export default function FeedbackForm() {
     });
 
     if (sent) {
-      markFeedbackDone();
       setStatus("sent");
       return;
     }

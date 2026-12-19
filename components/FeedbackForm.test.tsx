@@ -1,16 +1,22 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import FeedbackForm from "@/components/FeedbackForm";
-import { ENGAGEMENT_STORAGE_KEY } from "@/lib/engagementStorage";
 import { COMMENT_LABEL } from "@/lib/schemas/contact";
 
 const sendContact = vi.hoisted(() => vi.fn());
 
+/** Identifiant de navigation courant, comme `useRouter().bfcacheId`. */
+const navigation = vi.hoisted(() => ({ bfcacheId: "feedback-1" }));
+
 vi.mock("@/lib/contactClient", () => ({
   sendContact,
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ bfcacheId: navigation.bfcacheId }),
 }));
 
 vi.mock("next/link", () => ({
@@ -47,12 +53,6 @@ const CHOICES = [
   ["=> Un scanner pour ajouter tes produits serait-il un plus ?", "Oui", "yes"],
 ] as const;
 
-function storedEngagement(): Record<string, unknown> {
-  return JSON.parse(
-    window.localStorage.getItem(ENGAGEMENT_STORAGE_KEY) ?? "{}",
-  ) as Record<string, unknown>;
-}
-
 async function answerAll() {
   const u = userEvent.setup();
   for (const [legend, answer] of CHOICES) {
@@ -62,10 +62,32 @@ async function answerAll() {
   return u;
 }
 
+/**
+ * Simule un retour sur /feedback : nouveau `bfcacheId`, sans démontage,
+ * comme le fait Next avec `cacheComponents`.
+ */
+function NavigationHarness({
+  triggerRef,
+}: {
+  triggerRef: { current: (() => void) | null };
+}) {
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    triggerRef.current = () => {
+      navigation.bfcacheId = "feedback-2";
+      setTick((tick) => tick + 1);
+    };
+  }, [triggerRef]);
+
+  return <FeedbackForm />;
+}
+
 describe("FeedbackForm", () => {
   beforeEach(() => {
     window.localStorage.clear();
     sendContact.mockReset();
+    navigation.bfcacheId = "feedback-1";
   });
 
   it("affiche les neuf questions, la zone de texte et le bloc email (exemple 5)", () => {
@@ -117,7 +139,7 @@ describe("FeedbackForm", () => {
     expect(sendContact).not.toHaveBeenCalled();
   });
 
-  it("envoie les neuf réponses et mémorise le feedback (exemple 7)", async () => {
+  it("envoie les neuf réponses sans rien écrire dans le stockage (exemple 6)", async () => {
     sendContact.mockResolvedValue(true);
     render(<FeedbackForm />);
     const u = await answerAll();
@@ -143,11 +165,49 @@ describe("FeedbackForm", () => {
       consent: false,
       website: "",
     });
-    expect(storedEngagement().feedbackDone).toBe(true);
+    expect(window.localStorage.length).toBe(0);
     expect(screen.getByRole("link", { name: "Voir mon plan" })).toHaveAttribute(
       "href",
       "/nutrition",
     );
+  });
+
+  it("recrée un formulaire vierge quand bfcacheId change (exemple 7)", async () => {
+    sendContact.mockResolvedValue(true);
+    const triggerRef: { current: (() => void) | null } = { current: null };
+    render(<NavigationHarness triggerRef={triggerRef} />);
+    const u = await answerAll();
+
+    await u.type(screen.getByLabelText(COMMENT_LABEL), "Très utile.");
+    await u.click(screen.getByRole("button", { name: "Envoyer mon avis" }));
+
+    expect(
+      await screen.findByText("Merci pour ton retour !"),
+    ).toBeInTheDocument();
+    expect(sendContact).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      triggerRef.current?.();
+    });
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Ton avis compte" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Merci pour ton retour !"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(COMMENT_LABEL)).toHaveValue("");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).not.toBeChecked();
+    }
+
+    const second = await answerAll();
+    await second.click(screen.getByRole("button", { name: "Envoyer mon avis" }));
+
+    expect(
+      await screen.findByText("Merci pour ton retour !"),
+    ).toBeInTheDocument();
+    expect(sendContact).toHaveBeenCalledTimes(2);
   });
 
   it("refuse un email sans case cochée et n'envoie rien (exemple 7)", async () => {
@@ -181,7 +241,7 @@ describe("FeedbackForm", () => {
         consent: true,
       }),
     );
-    expect(storedEngagement().feedbackDone).toBe(true);
+    expect(window.localStorage.length).toBe(0);
   });
 
   it("affiche l'erreur d'envoi et garde le formulaire", async () => {
@@ -195,7 +255,6 @@ describe("FeedbackForm", () => {
       await screen.findByText("L'envoi a échoué, réessaie plus tard."),
     ).toHaveAttribute("role", "alert");
     expect(screen.getByRole("button", { name: "Envoyer mon avis" })).toBeInTheDocument();
-    expect(storedEngagement().feedbackDone).toBeUndefined();
   });
 
   it("propose de passer directement au plan", () => {

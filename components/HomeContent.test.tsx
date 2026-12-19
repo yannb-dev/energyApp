@@ -4,7 +4,6 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import HomeContent from "@/components/HomeContent";
-import { ENGAGEMENT_STORAGE_KEY } from "@/lib/engagementStorage";
 import { NUTRITION_STORAGE_KEY } from "@/lib/nutritionStorage";
 import {
   PROFILE_STORAGE_KEY,
@@ -76,12 +75,6 @@ const showResults = () => screen.getByRole("button", { name: "Voir mon plan" });
 /** Bouton réel de `NutritionPlanner` (libellé « Voir mon plan »). */
 const showPlanButton = () =>
   screen.getByRole("button", { name: "Voir mon plan" });
-
-function storedEngagement(): Record<string, unknown> {
-  return JSON.parse(
-    window.localStorage.getItem(ENGAGEMENT_STORAGE_KEY) ?? "{}",
-  ) as Record<string, unknown>;
-}
 
 describe("HomeContent", () => {
   beforeEach(() => {
@@ -368,10 +361,6 @@ describe("HomeContent", () => {
 
   it("n'ouvre aucune fenêtre au montage, quel que soit l'état stocké (exemple 10)", async () => {
     storeProfile();
-    window.localStorage.setItem(
-      ENGAGEMENT_STORAGE_KEY,
-      JSON.stringify({ countViewPlan: 2, feedbackDone: false }),
-    );
     renderWithProviders(<HomeContent />);
 
     await screen.findByRole("button", { name: "Voir mon plan" });
@@ -379,7 +368,7 @@ describe("HomeContent", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("le troisième « Voir mon plan » valide mène au feedback (exemple 6)", async () => {
+  it("trois « Voir mon plan » valides mènent trois fois à la nutrition (exemple 1)", async () => {
     storeProfile();
     renderWithProviders(<HomeContent />);
     const u = userEvent.setup();
@@ -389,46 +378,23 @@ describe("HomeContent", () => {
     await u.type(screen.getByLabelText("Allure (min/km)"), "5:00");
     await fillProduct(u);
 
-    for (let index = 0; index < 2; index += 1) {
+    for (let index = 0; index < 3; index += 1) {
       await u.click(showPlanButton());
     }
-    expect(navigation.push).toHaveBeenCalledTimes(2);
-    expect(navigation.push).toHaveBeenLastCalledWith("/nutrition");
 
-    await u.click(showPlanButton());
-
-    expect(navigation.push).toHaveBeenLastCalledWith("/feedback");
-    expect(storedEngagement().countViewPlan).toBe(3);
+    expect(navigation.push).toHaveBeenCalledTimes(3);
+    expect(navigation.push).toHaveBeenNthCalledWith(1, "/nutrition");
+    expect(navigation.push).toHaveBeenNthCalledWith(2, "/nutrition");
+    expect(navigation.push).toHaveBeenNthCalledWith(3, "/nutrition");
+    expect(navigation.push).not.toHaveBeenCalledWith("/feedback");
   });
 
-  it("un « Voir mes résultats » invalide n'incrémente pas le compteur (exemple 7)", async () => {
+  it("un « Voir mon plan » invalide ne navigue pas (exemple 2)", async () => {
     renderWithProviders(<HomeContent />);
     const u = userEvent.setup();
 
     await u.click(showPlanButton());
 
     expect(navigation.push).not.toHaveBeenCalled();
-    expect(storedEngagement().countViewPlan).toBeUndefined();
-  });
-
-  it("troisième affichage après feedback : reste sur le plan (exemple 8)", async () => {
-    storeProfile();
-    window.localStorage.setItem(
-      ENGAGEMENT_STORAGE_KEY,
-      JSON.stringify({
-        countViewPlan: 2,
-        feedbackDone: true,
-      }),
-    );
-    renderWithProviders(<HomeContent />);
-    const u = userEvent.setup();
-
-    await u.selectOptions(screen.getByLabelText("Sport"), "course-modere");
-    await u.type(screen.getByLabelText("Distance (km)"), "10");
-    await u.type(screen.getByLabelText("Allure (min/km)"), "5:00");
-    await fillProduct(u);
-    await u.click(showPlanButton());
-
-    expect(navigation.push).toHaveBeenLastCalledWith("/nutrition");
   });
 });
